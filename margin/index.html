@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0ea5e9">
+<title>쇼핑몰 셀러 마진 계산기 · 입장 코드</title>
+<link rel="apple-touch-icon" href="/yuyu-tools/margin/icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="마진계산기">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{background:#eef2f9;color:#12203a;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
+  .gate{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+  .card{width:100%;max-width:420px;background:#fff;border-radius:20px;padding:24px 20px 20px;box-shadow:0 10px 34px rgba(15,35,70,.12)}
+  .brand{display:inline-block;background:#2563eb;color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;padding:4px 10px;border-radius:999px}
+  h1{font-size:22px;line-height:1.3;margin:12px 0 4px;word-break:keep-all}
+  .lead{color:#5b6b85;font-size:14px;margin:0 0 16px}
+  label{display:block;font-size:13px;font-weight:800;margin:0 0 6px;color:#243b5e}
+  input{width:100%;font-size:20px;letter-spacing:.06em;text-align:center;text-transform:uppercase;padding:14px 12px;border:1.5px solid #c7d5ee;border-radius:12px;background:#f8fbff;color:#12203a;outline:none}
+  input:focus{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+  button{width:100%;margin-top:12px;padding:15px;border:0;border-radius:12px;background:#2563eb;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+  button:active{background:#1d4fd7}
+  .err{min-height:20px;margin:10px 0 0;font-size:13px;color:#d92d20;font-weight:700;text-align:center}
+  .hint{font-size:12.5px;color:#5b6b85;margin:14px 0 0;line-height:1.55}
+  details{margin-top:14px;background:#f1f6ff;border:1px solid #c9dafc;border-radius:10px;padding:9px 11px;font-size:13px;color:#1e3a8a}
+  summary{cursor:pointer;font-weight:700}
+  details div{margin-top:6px}
+  @media (max-width:360px){h1{font-size:20px}.card{padding:20px 16px 16px}input{font-size:18px}}
+</style>
+</head>
+<body>
+<main class="gate">
+  <div class="card">
+    <span class="brand">유유클로젯 웹툴</span>
+    <h1>쇼핑몰 셀러 마진 계산기</h1>
+    <p class="lead">입장 코드를 입력하면 바로 열려요.</p>
+    <form id="f" autocomplete="off">
+      <label for="code">입장 코드</label>
+      <input id="code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="입장 코드 입력" maxlength="30" required>
+      <button type="submit" id="go">열기</button>
+      <p id="err" class="err" role="alert" aria-live="polite"></p>
+    </form>
+    <p class="hint">코드는 구매하신 <b>시작하기</b> 안내 파일에 적혀 있어요.<br>한 번 입력하면 이 브라우저에 기억되어 다음부터는 바로 열립니다.</p>
+    <details>
+      <summary>📱 아이폰 홈 화면에 추가하는 방법</summary>
+      <div>Safari에서 이 페이지를 연 뒤 <b>공유</b>(□↑) → <b>홈 화면에 추가</b> → <b>추가</b>를 누르면 홈 화면 아이콘으로 앱처럼 열려요.</div>
+    </details>
+  </div>
+</main>
+<script>
+var YT={slug:"margin",hash:"ed997b197efb948d88307bad9ad2cfa0b5390f053713c4f05dca768b2a19fea0",app:"PCFET0NUWVBFIGh0bWw+PGh0bWwgbGFuZz0ia28iPjxoZWFkPjxtZXRhIGNoYXJzZXQ9InV0Zi04Ij48bWV0YSBuYW1lPSJ2aWV3cG9ydCIgY29udGVudD0id2lkdGg9ZGV2aWNlLXdpZHRoLGluaXRpYWwtc2NhbGU9MSI+Cjx0aXRsZT7sh7ztlZHrqrAg7IWA65+sIOuniOynhCDqs4TsgrDquLA8L3RpdGxlPgo8c3R5bGU+Cip7Ym94LXNpemluZzpib3JkZXItYm94fWJvZHl7bWFyZ2luOjA7Zm9udC1mYW1pbHk6LWFwcGxlLXN5c3RlbSwiTWFsZ3VuIEdvdGhpYyIsc2Fucy1zZXJpZjtiYWNrZ3JvdW5kOiNmNGY2Zjg7Y29sb3I6IzE3MjAyYX0KLndyYXB7bWF4LXdpZHRoOjY4MHB4O21hcmdpbjowIGF1dG87cGFkZGluZzoxOHB4fWgxe2ZvbnQtc2l6ZToyNHB4O21hcmdpbjo4cHggMCA0cHh9LnN1Yntjb2xvcjojNjY3MDg1O2ZvbnQtc2l6ZToxNHB4O21hcmdpbi1ib3R0b206MTZweH0KLmNhcmR7YmFja2dyb3VuZDojZmZmO2JvcmRlci1yYWRpdXM6MTZweDtwYWRkaW5nOjE2cHg7bWFyZ2luOjEycHggMDtib3gtc2hhZG93OjAgMnB4IDEwcHggcmdiYSgwLDAsMCwuMDYpfQpsYWJlbHtkaXNwbGF5OmJsb2NrO2ZvbnQtc2l6ZToxNHB4O2ZvbnQtd2VpZ2h0OjcwMDttYXJnaW46MTJweCAwIDZweH1pbnB1dCxzZWxlY3R7d2lkdGg6MTAwJTtwYWRkaW5nOjEycHg7Ym9yZGVyOjFweCBzb2xpZCAjZDBkNWRkO2JvcmRlci1yYWRpdXM6MTBweDtmb250LXNpemU6MTZweH0KLmdyaWR7ZGlzcGxheTpncmlkO2dyaWQtdGVtcGxhdGUtY29sdW1uczoxZnIgMWZyO2dhcDoxMnB4fUBtZWRpYShtYXgtd2lkdGg6NTIwcHgpey5ncmlke2dyaWQtdGVtcGxhdGUtY29sdW1uczoxZnJ9fQpidXR0b257d2lkdGg6MTAwJTtwYWRkaW5nOjE0cHg7Ym9yZGVyOjA7Ym9yZGVyLXJhZGl1czoxMnB4O2JhY2tncm91bmQ6I2ZmN2ExYTtjb2xvcjojZmZmO2ZvbnQtc2l6ZToxNnB4O2ZvbnQtd2VpZ2h0OjgwMDttYXJnaW4tdG9wOjE0cHh9CmJ1dHRvbi5hbHR7YmFja2dyb3VuZDojMTcyMDJhfS5yb3d7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpzcGFjZS1iZXR3ZWVuO3BhZGRpbmc6OXB4IDA7Ym9yZGVyLWJvdHRvbToxcHggc29saWQgI2VlZjFmNDtmb250LXNpemU6MTVweH0KLmJpZ3tmb250LXNpemU6MjJweDtmb250LXdlaWdodDo5MDA7Y29sb3I6I2U4NWQwNH0ubm90ZXtmb250LXNpemU6MTJweDtjb2xvcjojNjY3MDg1O2xpbmUtaGVpZ2h0OjEuNn0ud2Fybntjb2xvcjojYjQyMzE4O2ZvbnQtd2VpZ2h0OjgwMH0KLnRvYXN0e3Bvc2l0aW9uOmZpeGVkO2xlZnQ6NTAlO2JvdHRvbToyNHB4O3RyYW5zZm9ybTp0cmFuc2xhdGUoLTUwJSwxNnB4KTtiYWNrZ3JvdW5kOiMxNzIwMmE7Y29sb3I6I2ZmZjtwYWRkaW5nOjEycHggMjBweDtib3JkZXItcmFkaXVzOjk5OXB4O2ZvbnQtc2l6ZToxNHB4O2ZvbnQtd2VpZ2h0OjcwMDtvcGFjaXR5OjA7cG9pbnRlci1ldmVudHM6bm9uZTt0cmFuc2l0aW9uOm9wYWNpdHkgLjJzLHRyYW5zZm9ybSAuMnM7ei1pbmRleDoxMDAxO21heC13aWR0aDo5MCU7dGV4dC1hbGlnbjpjZW50ZXI7Ym94LXNoYWRvdzowIDRweCAxNnB4IHJnYmEoMCwwLDAsLjIpfQoudG9hc3Quc2hvd3tvcGFjaXR5OjE7dHJhbnNmb3JtOnRyYW5zbGF0ZSgtNTAlLDApfQouY29weWJveHtwb3NpdGlvbjpmaXhlZDtsZWZ0OjUwJTt0b3A6NTAlO3RyYW5zZm9ybTp0cmFuc2xhdGUoLTUwJSwtNTAlKTt3aWR0aDptaW4oOTJ2dyw1NjBweCk7YmFja2dyb3VuZDojZmZmO2JvcmRlci1yYWRpdXM6MTZweDtwYWRkaW5nOjE2cHg7Ym94LXNoYWRvdzowIDEwcHggNDBweCByZ2JhKDAsMCwwLC4zKTt6LWluZGV4OjEwMDB9Ci5jb3B5Ym94IHRleHRhcmVhe3dpZHRoOjEwMCU7aGVpZ2h0OjE4MHB4O3BhZGRpbmc6MTBweDtib3JkZXI6MXB4IHNvbGlkICNkMGQ1ZGQ7Ym9yZGVyLXJhZGl1czoxMHB4O2ZvbnQtc2l6ZToxNHB4O2ZvbnQtZmFtaWx5OmluaGVyaXQ7cmVzaXplOm5vbmU7YmFja2dyb3VuZDojZmZmfQouY29weWJveCBidXR0b257d2lkdGg6YXV0bztwYWRkaW5nOjhweCAxNHB4O2ZvbnQtc2l6ZToxM3B4O21hcmdpbi10b3A6OHB4O2JhY2tncm91bmQ6I2VlZjFmNDtjb2xvcjojMTcyMDJhfQo8L3N0eWxlPjxsaW5rIHJlbD0iYXBwbGUtdG91Y2gtaWNvbiIgaHJlZj0iL3l1eXUtdG9vbHMvbWFyZ2luL2ljb24ucG5nIj4KPG1ldGEgbmFtZT0iYXBwbGUtbW9iaWxlLXdlYi1hcHAtY2FwYWJsZSIgY29udGVudD0ieWVzIj4KPG1ldGEgbmFtZT0iYXBwbGUtbW9iaWxlLXdlYi1hcHAtdGl0bGUiIGNvbnRlbnQ9IuuniOynhOqzhOyCsOq4sCI+CjxtZXRhIG5hbWU9InRoZW1lLWNvbG9yIiBjb250ZW50PSIjMGVhNWU5Ij4KPC9oZWFkPjxib2R5Pgo8ZGl2IGNsYXNzPSJ5dC1ocyIgc3R5bGU9ImZvbnQtZmFtaWx5Oi1hcHBsZS1zeXN0ZW0sQmxpbmtNYWNTeXN0ZW1Gb250LCdNYWxndW4gR290aGljJywnQXBwbGUgU0QgR290aGljIE5lbycsc2Fucy1zZXJpZjttYXgtd2lkdGg6NzYwcHg7bWFyZ2luOjhweCBhdXRvIDA7cGFkZGluZzowIDEycHg7Ym94LXNpemluZzpib3JkZXItYm94OyI+PGRldGFpbHMgc3R5bGU9ImJhY2tncm91bmQ6I2VlZjRmZjtib3JkZXI6MXB4IHNvbGlkICNjOWRhZmM7Ym9yZGVyLXJhZGl1czoxMHB4O3BhZGRpbmc6N3B4IDEwcHg7Zm9udC1zaXplOjEzcHg7Y29sb3I6IzFlM2E4YTtsaW5lLWhlaWdodDoxLjU7Ij48c3VtbWFyeSBzdHlsZT0iY3Vyc29yOnBvaW50ZXI7Zm9udC13ZWlnaHQ6NzAwOyI+8J+TsSDslYTsnbTtj7Ag7ZmIIO2ZlOuptOyXkCDstpTqsIDtlZjripQg67Cp67KVPC9zdW1tYXJ5PjxkaXYgc3R5bGU9Im1hcmdpbi10b3A6NnB4OyI+7IKs7YyM66as7JeQ7IScIOyVhOuemCA8Yj7qs7XsnKA8L2I+IOuyhO2KvCjilqHihpEpIOKGkiA8Yj7tmYgg7ZmU66m07JeQIOy2lOqwgDwvYj4g4oaSIDxiPuy2lOqwgDwvYj7rpbwg64iE66W066m0LCDtmYgg7ZmU66m0IOyVhOydtOy9mOycvOuhnCDslbHsspjrn7wg67CU66GcIOyXtOugpOyalC4gKO2VnCDrsojrp4wg7LaU6rCA7ZWY66m0IOuQqeuLiOuLpCk8L2Rpdj48L2RldGFpbHM+PC9kaXY+CjxkaXYgY2xhc3M9IndyYXAiPgo8aDE+7Ie87ZWR66qwIOyFgOufrCDrp4jsp4Qg6rOE7IKw6riwPC9oMT48ZGl2IGNsYXNzPSJzdWIiPuyImOyImOujjMK367Cw7Iah67mEwrfqtJHqs6DruYTquYzsp4Ag67m86rOgIOynhOynnCDrgqjripQg64+IIOqzhOyCsDwvZGl2Pgo8ZGl2IGNsYXNzPSJjYXJkIj4KPGxhYmVsPu2MkOunpCDssYTrhJAgKOyImOyImOujjOycqOydgCDsp4HsoJEg7ZmV7J247ZW0IOyImOygle2VmOyEuOyalCk8L2xhYmVsPgo8c2VsZWN0IGlkPSJjaGFubmVsIj48b3B0aW9uIHZhbHVlPSIxMC44Ij7sv6DtjKEg7JiI7IucIDEwLjglPC9vcHRpb24+PG9wdGlvbiB2YWx1ZT0iNS41Ij7siqTrp4jtirjsiqTthqDslrQg7JiI7IucIDUuNSU8L29wdGlvbj48b3B0aW9uIHZhbHVlPSIxNSI+7JeQ7J2067iU66aswrfquLDtg4Ag7JiI7IucIDE1JTwvb3B0aW9uPjxvcHRpb24gdmFsdWU9IjAiPuyngeygkSDsnoXroKU8L29wdGlvbj48L3NlbGVjdD4KPGRpdiBjbGFzcz0iZ3JpZCI+CjxkaXY+PGxhYmVsPu2MkOunpOqwgCAo7JuQKTwvbGFiZWw+PGlucHV0IGlkPSJwcmljZSIgdHlwZT0ibnVtYmVyIiB2YWx1ZT0iMjk5MDAiPjwvZGl2Pgo8ZGl2PjxsYWJlbD7sg4Htkogg7JuQ6rCAICjsm5ApPC9sYWJlbD48aW5wdXQgaWQ9ImNvc3QiIHR5cGU9Im51bWJlciIgdmFsdWU9IjEyMDAwIj48L2Rpdj4KPGRpdj48bGFiZWw+7YyQ66ekIOyImOyImOujjCAoJSk8L2xhYmVsPjxpbnB1dCBpZD0iZmVlIiB0eXBlPSJudW1iZXIiIHN0ZXA9IjAuMSIgdmFsdWU9IjEwLjgiPjwvZGl2Pgo8ZGl2PjxsYWJlbD7tjJDrp6TsnpAg67aA64u0IOuwsOyGoeu5hCAo7JuQKTwvbGFiZWw+PGlucHV0IGlkPSJzaGlwIiB0eXBlPSJudW1iZXIiIHZhbHVlPSIzMDAwIj48L2Rpdj4KPGRpdj48bGFiZWw+7Y+s7J6lwrfquLDtg4Ag67mE7JqpICjsm5ApPC9sYWJlbD48aW5wdXQgaWQ9InBhY2siIHR5cGU9Im51bWJlciIgdmFsdWU9IjUwMCI+PC9kaXY+CjxkaXY+PGxhYmVsPuqxtOuLuSDqtJHqs6DruYQgKOybkCk8L2xhYmVsPjxpbnB1dCBpZD0iYWQiIHR5cGU9Im51bWJlciIgdmFsdWU9IjEwMDAiPjwvZGl2Pgo8ZGl2PjxsYWJlbD7rqqntkZwg66eI7KeE7JyoICglKTwvbGFiZWw+PGlucHV0IGlkPSJ0YXJnZXQiIHR5cGU9Im51bWJlciIgdmFsdWU9IjMwIj48L2Rpdj4KPGRpdj48bGFiZWw+7JuUIO2MkOunpCDsiJjrn4kgKOqwnCk8L2xhYmVsPjxpbnB1dCBpZD0icXR5IiB0eXBlPSJudW1iZXIiIHZhbHVlPSIxMDAiPjwvZGl2Pgo8L2Rpdj4KPGJ1dHRvbiBvbmNsaWNrPSJjYWxjKCkiPuqzhOyCsO2VmOq4sDwvYnV0dG9uPgo8YnV0dG9uIGNsYXNzPSJhbHQiIG9uY2xpY2s9ImNvcHlSZXN1bHQoKSI+6rKw6rO8IOuzteyCrO2VmOq4sDwvYnV0dG9uPgo8L2Rpdj4KPGRpdiBjbGFzcz0iY2FyZCIgaWQ9Im91dCI+PC9kaXY+CjxwIGNsYXNzPSJub3RlIj7ssYTrhJAg7IiY7IiY66OMwrfsoJXsgrAg7KGw6rG07J2AIOy5tO2FjOqzoOumrOyZgCDqs4Tslb3sl5Ag65Sw6528IOuLrOudvOyalC4g7Iuk7KCcIOyImOyImOujjOycqOydhCDsnoXroKXtlZjshLjsmpQuIOu2gOqwgOyEuMK37IaM65Od7IS4wrfrsJjtkogg67mE7Jqp7J2AIO2PrO2VqOuQmOyngCDslYrsnYAg7LaU7KCV7LmY7J6F64uI64ukLiDsnoXroKXqsJLsnYAg7J20IOq4sOq4sOyXkOunjCDsoIDsnqXrkKnri4jri6QuPC9wPgo8L2Rpdj4KPGRpdiBpZD0idG9hc3QiIGNsYXNzPSJ0b2FzdCIgcm9sZT0ic3RhdHVzIiBhcmlhLWxpdmU9InBvbGl0ZSI+PC9kaXY+CjxzY3JpcHQ+CmNvbnN0ICQ9aWQ9PmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKGlkKSwgZm10PW49Pk1hdGgucm91bmQobikudG9Mb2NhbGVTdHJpbmcoJ2tvLUtSJykrJ+ybkCc7CmxldCBsYXN0VGV4dD0nJzsKJCgnY2hhbm5lbCcpLm9uY2hhbmdlPWU9PntpZigrZS50YXJnZXQudmFsdWUpJCgnZmVlJykudmFsdWU9ZS50YXJnZXQudmFsdWU7Y2FsYygpfTsKZnVuY3Rpb24gY2FsYygpewogY29uc3QgcD0rJCgncHJpY2UnKS52YWx1ZXx8MCxjPSskKCdjb3N0JykudmFsdWV8fDAsZj0oKyQoJ2ZlZScpLnZhbHVlfHwwKS8xMDAscz0rJCgnc2hpcCcpLnZhbHVlfHwwLHBrPSskKCdwYWNrJykudmFsdWV8fDAsYWQ9KyQoJ2FkJykudmFsdWV8fDAsdD0oKyQoJ3RhcmdldCcpLnZhbHVlfHwwKS8xMDAscT0rJCgncXR5JykudmFsdWV8fDA7CiBjb25zdCBmZWVBbXQ9cCpmLCBwcm9maXQ9cC1jLWZlZUFtdC1zLXBrLWFkLCByYXRlPXA/cHJvZml0L3AqMTAwOjA7CiBjb25zdCBmaXhlZD1jK3MrcGsrYWQsIGJyZWFrRXZlbj0oMS1mKT4wP2ZpeGVkLygxLWYpOjA7CiBjb25zdCB0YXJnZXRQcmljZT0oMS1mLXQpPjA/Zml4ZWQvKDEtZi10KTowOwogY29uc3Qgcm93cz1bWyftjJDrp6Qg7IiY7IiY66OMJyxmbXQoZmVlQW10KV0sWycx6rCcIO2MlOuptCDrgqjripQg64+IJyxmbXQocHJvZml0KV0sWyfrp4jsp4TsnKgnLHJhdGUudG9GaXhlZCgxKSsnJSddLFsn7IaQ7J2167aE6riwIO2MkOunpOqwgCAo7J20IOyVhOuemOuptCDshpDtlbQpJyxmbXQoYnJlYWtFdmVuKV0sWyfrqqntkZwg66eI7KeE7JyoIO2MkOunpOqwgCcsdGFyZ2V0UHJpY2U/Zm10KHRhcmdldFByaWNlKTon6rOE7IKwIOu2iOqwgCddLFsn7JuUICcrcS50b0xvY2FsZVN0cmluZygpKyfqsJwg7YyQ66ekIOyLnCDsiJzsnbTsnbUnLGZtdChwcm9maXQqcSldXTsKICQoJ291dCcpLmlubmVySFRNTD1yb3dzLm1hcCgocixpKT0+YDxkaXYgY2xhc3M9InJvdyI+PHNwYW4+JHtyWzBdfTwvc3Bhbj48YiBjbGFzcz0iJHtpPT09MT8nYmlnJzonJ30gJHtpPT09MSYmcHJvZml0PDA/J3dhcm4nOicnfSI+JHtyWzFdfTwvYj48L2Rpdj5gKS5qb2luKCcnKSsocHJvZml0PDA/JzxwIGNsYXNzPSJ3YXJuIj7sp4DquIgg6rCA6rKp7Jy866Gc64qUIO2MlOyImOuhnSDshpDtlbTsmIjsmpQuIO2MkOunpOqwgOulvCDsmKzrpqzqsbDrgpgg7JuQ6rCAwrfqtJHqs6DruYTrpbwg7KSE7J207IS47JqULjwvcD4nOicnKTsKIGxhc3RUZXh0PSdb7IWA65+sIOuniOynhCDqs4TsgrBdXG4nK3Jvd3MubWFwKHI9PnJbMF0rJzogJytyWzFdKS5qb2luKCdcbicpOwogbG9jYWxTdG9yYWdlLnNldEl0ZW0oJ3NlbGxlck1hcmdpbicsSlNPTi5zdHJpbmdpZnkoe3AsYyxmOiQoJ2ZlZScpLnZhbHVlLHMscGssYWQsdDokKCd0YXJnZXQnKS52YWx1ZSxxfSkpOwp9CmxldCB0b2FzdFRpbWVyPW51bGw7CmZ1bmN0aW9uIHNob3dUb2FzdChtc2cpe2NvbnN0IGVsPSQoJ3RvYXN0Jyk7aWYoIWVsKXJldHVybjtlbC50ZXh0Q29udGVudD1tc2c7ZWwuY2xhc3NMaXN0LmFkZCgnc2hvdycpO2NsZWFyVGltZW91dCh0b2FzdFRpbWVyKTt0b2FzdFRpbWVyPXNldFRpbWVvdXQoKCk9PmVsLmNsYXNzTGlzdC5yZW1vdmUoJ3Nob3cnKSwyMjAwKTt9CmZ1bmN0aW9uIGxlZ2FjeUNvcHkodGV4dCl7Y29uc3QgdGE9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgndGV4dGFyZWEnKTt0YS52YWx1ZT10ZXh0O3RhLnNldEF0dHJpYnV0ZSgncmVhZG9ubHknLCcnKTt0YS5zdHlsZS5wb3NpdGlvbj0nZml4ZWQnO3RhLnN0eWxlLnRvcD0nLTEwMDBweCc7dGEuc3R5bGUub3BhY2l0eT0nMCc7ZG9jdW1lbnQuYm9keS5hcHBlbmRDaGlsZCh0YSk7dGEuZm9jdXMoKTt0YS5zZWxlY3QoKTt0YS5zZXRTZWxlY3Rpb25SYW5nZSgwLHRleHQubGVuZ3RoKTtsZXQgb2s9ZmFsc2U7dHJ5e29rPWRvY3VtZW50LmV4ZWNDb21tYW5kKCdjb3B5Jyk7fWNhdGNoKGUpe29rPWZhbHNlO31kb2N1bWVudC5ib2R5LnJlbW92ZUNoaWxkKHRhKTtyZXR1cm4gb2s7fQpmdW5jdGlvbiBtYW51YWxDb3B5KHRleHQpe2xldCBib3g9JCgnY29weUJveCcpO2lmKCFib3gpe2JveD1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTtib3guaWQ9J2NvcHlCb3gnO2JveC5jbGFzc05hbWU9J2NvcHlib3gnO2NvbnN0IHRpcD1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTt0aXAuc3R5bGUuY3NzVGV4dD0nZm9udC1zaXplOjEzcHg7Zm9udC13ZWlnaHQ6NzAwO21hcmdpbi1ib3R0b206NnB4Jzt0aXAudGV4dENvbnRlbnQ9J+uzteyCrO2VoCDrgrTsmqnsnbTsl5DsmpQuIOq4uOqyjCDriIzrn6wg7KCE7LK0IOyEoO2DnSDtm4Qg67O17IKs7ZWY7IS47JqULic7Y29uc3QgdGE9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgndGV4dGFyZWEnKTt0YS5yZWFkT25seT10cnVlO2NvbnN0IGJ0bj1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdidXR0b24nKTtidG4udHlwZT0nYnV0dG9uJztidG4udGV4dENvbnRlbnQ9J+uLq+q4sCc7YnRuLm9uY2xpY2s9KCk9PmJveC5yZW1vdmUoKTtib3guYXBwZW5kQ2hpbGQodGlwKTtib3guYXBwZW5kQ2hpbGQodGEpO2JveC5hcHBlbmRDaGlsZChidG4pO2RvY3VtZW50LmJvZHkuYXBwZW5kQ2hpbGQoYm94KTt9Y29uc3QgdGE9Ym94LnF1ZXJ5U2VsZWN0b3IoJ3RleHRhcmVhJyk7dGEudmFsdWU9dGV4dDt0YS5mb2N1cygpO3RhLnNlbGVjdCgpO3Nob3dUb2FzdCgn7KeB7KCRIOuzteyCrO2VtCDso7zshLjsmpQnKTt9CmZ1bmN0aW9uIGNvcHlUZXh0KHRleHQsb2tNc2cpe2NvbnN0IGRvbmU9b2s9PntpZihvayl7c2hvd1RvYXN0KG9rTXNnKTt9ZWxzZXttYW51YWxDb3B5KHRleHQpO319O2lmKG5hdmlnYXRvci5jbGlwYm9hcmQmJm5hdmlnYXRvci5jbGlwYm9hcmQud3JpdGVUZXh0KXt0cnl7bmF2aWdhdG9yLmNsaXBib2FyZC53cml0ZVRleHQodGV4dCkudGhlbigoKT0+ZG9uZSh0cnVlKSkuY2F0Y2goKCk9PmRvbmUobGVnYWN5Q29weSh0ZXh0KSkpO31jYXRjaChlKXtkb25lKGxlZ2FjeUNvcHkodGV4dCkpO319ZWxzZXtkb25lKGxlZ2FjeUNvcHkodGV4dCkpO319CmZ1bmN0aW9uIGNvcHlSZXN1bHQoKXtpZighbGFzdFRleHQpY2FsYygpO2lmKCFsYXN0VGV4dClyZXR1cm47Y29weVRleHQobGFzdFRleHQsJ+qzhOyCsCDqsrDqs7zrpbwg67O17IKs7ZaI7Ja07JqUJyk7fQp0cnl7Y29uc3QgZD1KU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdzZWxsZXJNYXJnaW4nKSk7aWYoZCl7JCgncHJpY2UnKS52YWx1ZT1kLnA7JCgnY29zdCcpLnZhbHVlPWQuYzskKCdmZWUnKS52YWx1ZT1kLmY7JCgnc2hpcCcpLnZhbHVlPWQuczskKCdwYWNrJykudmFsdWU9ZC5wazskKCdhZCcpLnZhbHVlPWQuYWQ7JCgndGFyZ2V0JykudmFsdWU9ZC50OyQoJ3F0eScpLnZhbHVlPWQucTt9fWNhdGNoKGUpe30KZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnaW5wdXQnKS5mb3JFYWNoKGk9PmkuYWRkRXZlbnRMaXN0ZW5lcignaW5wdXQnLGNhbGMpKTtjYWxjKCk7Cjwvc2NyaXB0PjwvYm9keT48L2h0bWw+Cg=="};
+(function(){
+  var form=document.getElementById('f'), err=document.getElementById('err'), input=document.getElementById('code');
+  var KEY='yt-unlocked-'+YT.slug;
+  function unlocked(){ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
+  function showApp(){
+    var bin=atob(YT.app), n=bin.length, bytes=new Uint8Array(n);
+    for(var i=0;i<n;i++) bytes[i]=bin.charCodeAt(i);
+    var html=new TextDecoder('utf-8').decode(bytes);
+    document.open(); document.write(html); document.close();
+  }
+  function sha256hex(str){
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+      var a=new Uint8Array(buf), s='';
+      for(var i=0;i<a.length;i++) s+=('0'+a[i].toString(16)).slice(-2);
+      return s;
+    });
+  }
+  if(unlocked()){ setTimeout(showApp, 0); return; }
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var val=(input.value||'').trim().toUpperCase();
+    if(!val){ err.textContent='입장 코드를 입력해 주세요.'; return; }
+    err.textContent='';
+    sha256hex(val).then(function(h){
+      if(h===YT.hash){
+        try{ localStorage.setItem(KEY,'1'); }catch(e){}
+        showApp();
+      } else {
+        err.textContent='코드가 맞지 않아요. 안내 파일의 입장 코드를 확인해 주세요.';
+        try{ input.select(); }catch(e){}
+      }
+    }).catch(function(){
+      err.textContent='이 브라우저에서는 확인할 수 없어요. 최신 Safari·Chrome에서 열어 주세요.';
+    });
+  });
+})();
+</script>
+</body>
+</html>
