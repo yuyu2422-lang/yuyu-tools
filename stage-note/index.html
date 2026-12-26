@@ -96,7 +96,8 @@
   @media (prefers-color-scheme: dark) { .btn.danger { color: #111214; } }
 
   .btn:focus-visible, .icon-btn:focus-visible, .chip:focus-visible, .nudge:focus-visible, .tbtn:focus-visible,
-  .mini-btn:focus-visible, .switch:focus-visible, .cue-main:focus-visible, .loop-count:focus-visible, .progress:focus-visible {
+  .mini-btn:focus-visible, .switch:focus-visible, .cue-main:focus-visible, .loop-count:focus-visible, .progress:focus-visible,
+  .mode-tab:focus-visible, .cmp-chip:focus-visible, .cmp-sync-val:focus-visible {
     outline: 2px solid var(--key); outline-offset: 2px;
   }
   .stage .tbtn:focus-visible, .stage .progress:focus-visible { outline-color: #FFFFFF; }
@@ -163,9 +164,13 @@
   .tbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 0 10px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .14); color: #FFFFFF; font-size: 14px; font-weight: 700; transition: transform .12s ease-out, background .15s ease-out, opacity .15s ease-out; }
   .tbtn:active { transform: scale(.97); }
   .tbtn.play { background: #FFFFFF; color: #111214; font-size: 16px; }
-  .mirror-btn { width: 100%; min-height: 46px; margin-top: 8px; font-size: 13.5px; }
-  .mirror-btn small { font-size: 11px; font-weight: 600; opacity: .7; margin-left: 2px; }
-  .mirror-btn.on { background: #FFFFFF; color: #111214; }
+  .stage-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+  .mirror-btn, .voice-btn { width: 100%; min-height: 46px; margin-top: 0; font-size: 13.5px; }
+  .mirror-btn small, .voice-btn small { font-size: 11px; font-weight: 600; opacity: .7; margin-left: 2px; }
+  .mirror-btn.on, .voice-btn.on { background: #FFFFFF; color: #111214; }
+  .voice-slash { display: none; }
+  .voice-btn.off .voice-wave { display: none; }
+  .voice-btn.off .voice-slash { display: inline; }
 
   /* banner */
   .banner { display: flex; flex-direction: column; }
@@ -243,9 +248,47 @@
   .sample-foot, .fill-foot { margin-top: 10px; }
   .foot-note { margin: 2px 4px 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
 
+  /* mode tabs: 연습 모드 / 2분할 비교 */
+  .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 12px; padding: 4px; border-radius: 14px; background: var(--fill); }
+  .mode-tab { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--quiet); font-size: 14px; font-weight: 700; transition: background .15s ease-out, color .15s ease-out, transform .12s ease-out; }
+  .mode-tab:active { transform: scale(.97); }
+  .mode-tab[aria-selected="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
+
+  /* 2분할 비교 */
+  .compare { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .cmp-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+  .cmp-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+  .cmp-pane { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .cmp-head { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; }
+  .cmp-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmp-chip { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 12.5px; font-weight: 700; line-height: 1; cursor: pointer; }
+  .cmp-chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .cmp-chip:disabled { opacity: .42; cursor: default; }
+  .cmp-chip.cmp-icon { padding: 0; }
+  .cmp-box { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 36vh; border-radius: 14px; overflow: hidden; background: #000000; }
+  .cmp-box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000000; display: block; }
+  .cmp-box video.mirror { transform: scaleX(-1); }
+  .cmp-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; text-align: center; cursor: pointer; color: #FFFFFF; background: rgba(255, 255, 255, .08); }
+  .cmp-empty-title { font-size: 14px; font-weight: 700; }
+  .cmp-empty-sub { font-size: 12px; color: rgba(255, 255, 255, .68); }
+  .cmp-meta { margin: 0; font-size: 12px; line-height: 1.4; color: var(--quiet); overflow-wrap: anywhere; }
+  .cmp-meta.err { color: var(--danger); }
+  .cmp-controls { display: flex; flex-direction: column; min-width: 0; }
+  .cmp-transport { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 8px; }
+  .cmp-transport .btn { min-height: 48px; }
+  .cmp-sync-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cmp-sync-row .nudge { flex: 1; }
+  .cmp-sync-val { flex: none; min-height: 44px; min-width: 66px; padding: 0 10px; border: 0; border-radius: 12px; background: var(--key); color: var(--on-key); font-size: 14px; font-weight: 800; }
+  .cmp-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--quiet); }
+
   /* 가로모드(휴대폰을 눕힌 화면) — 왼쪽 플레이어·큰 글씨 배너 / 오른쪽 구간반복·설정·큐시트를 2단으로 */
   @media (min-width: 560px) and (max-width: 879px) and (orientation: landscape) {
     .grid { grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); align-items: start; }
+  }
+  /* 2분할 비교: 가로 화면이나 넓은 화면에서는 좌/우 2분할 + 오른쪽 컨트롤 */
+  @media (orientation: landscape), (min-width: 880px) {
+    .cmp-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .cmp-layout { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
   }
   @media (min-width: 560px) and (orientation: landscape) and (max-height: 560px) {
     .wrap { padding: 12px 14px 0; }
@@ -261,8 +304,24 @@
     .cd-num { font-size: clamp(48px, 20vh, 92px); }
     .time-now { font-size: 28px; }
     .transport .tbtn { min-height: 48px; }
-    .mirror-btn { min-height: 44px; }
+    .mirror-btn, .voice-btn { min-height: 44px; }
     .banner-text { font-size: clamp(24px, 5.2vw, 36px); }
+    .mode-tabs { margin-bottom: 8px; }
+    body.mode-compare .top { margin-bottom: 8px; }
+    body.mode-compare .top p { display: none; }
+    .cmp-head { gap: 4px; }
+    .cmp-name { font-size: 12.5px; }
+    .cmp-chip { min-width: 40px; padding: 0 8px; }
+    .cmp-box { aspect-ratio: auto; height: calc(100vh - 206px); min-height: 110px; max-height: none; }
+    .cmp-controls { padding: 12px; }
+    .cmp-controls .label { margin: 8px 0 6px; }
+    .cmp-controls .chips { gap: 6px; }
+    .cmp-controls .chip { padding: 0 6px; min-width: 40px; font-size: 12.5px; }
+    .cmp-sync-row { gap: 6px; }
+    .cmp-sync-row .nudge { padding: 0 6px; font-size: 12.5px; }
+    body.mode-compare { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .cmp-hint { display: none; }
+    .cmp-meta { font-size: 11px; }
     .banner.big .banner-text { font-size: clamp(34px, 8.4vw, 60px); }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -283,10 +342,15 @@
 <div class="wrap">
   <header class="top">
     <h1>무대노트</h1>
-    <p>무용·입시 연습용 구간반복과 안무 큐시트. 음원·영상은 이 기기 안에서만 열립니다.</p>
+    <p>무용·입시 연습용 구간반복과 안무 큐시트. 내 영상과 선생님 영상을 나란히 놓고 2분할로 비교할 수 있어요. 파일은 이 기기 안에서만 열립니다.</p>
   </header>
 
-  <main class="grid">
+  <nav class="mode-tabs" role="tablist" aria-label="화면 모드">
+    <button class="mode-tab" id="tabPractice" type="button" role="tab" aria-selected="true" aria-controls="practiceView">연습 모드</button>
+    <button class="mode-tab" id="tabCompare" type="button" role="tab" aria-selected="false" aria-controls="compareView">2분할 비교</button>
+  </nav>
+
+  <main class="grid" id="practiceView">
     <div class="col">
       <!-- 파일 열기 -->
       <section class="card" id="openCard" aria-labelledby="openTitle">
@@ -344,10 +408,20 @@
           <button class="tbtn" id="fwd5" type="button" aria-label="5초 앞으로">+5초</button>
         </div>
 
-        <button class="tbtn mirror-btn" id="mirrorBtn" type="button" aria-pressed="false" hidden>
-          <svg class="glyph" aria-hidden="true"><use href="#glyph-eye"></use></svg>
-          <span>거울모드 <small>좌우 반전</small></span>
-        </button>
+        <div class="stage-tools">
+          <button class="tbtn voice-btn on" id="voiceBtn" type="button" aria-pressed="true" aria-label="음성 안내 켜짐, 누르면 끄기">
+            <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.4v5.2h3.7L12 18V6L7.7 9.4H4z" fill="currentColor"/>
+              <path class="voice-wave" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path class="voice-slash" d="M5 5l14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span>음성 안내 <small id="voiceState">켜짐</small></span>
+          </button>
+          <button class="tbtn mirror-btn" id="mirrorBtn" type="button" aria-pressed="false" hidden>
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-eye"></use></svg>
+            <span>거울모드 <small>좌우 반전</small></span>
+          </button>
+        </div>
       </section>
 
       <!-- 큰 글씨 배너 -->
@@ -474,6 +548,80 @@
       <p class="foot-note">파일은 서버로 전송되지 않고 이 기기 안에서만 재생됩니다. 큐시트는 파일 이름 기준으로 저장되어, 같은 파일을 다시 열면 자동으로 복원됩니다.</p>
     </div>
   </main>
+
+  <!-- 2분할 비교 (내 영상 vs 선생님 영상) -->
+  <section class="compare" id="compareView" hidden aria-label="2분할 비교">
+    <div class="cmp-layout">
+      <div class="cmp-stage">
+        <div class="cmp-pane">
+          <div class="cmp-head">
+            <span class="cmp-name" id="cmpTeacherName">선생님 (기준)</span>
+            <button class="cmp-chip" id="cmpTeacherMirror" type="button" aria-pressed="false" aria-label="선생님 영상 거울모드" disabled>거울</button>
+            <button class="cmp-chip" id="cmpTeacherSound" type="button" aria-pressed="true" aria-label="선생님 영상 소리" disabled>소리</button>
+            <label class="cmp-chip cmp-icon" for="cmpTeacherInput" aria-label="선생님 영상 고르기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+            </label>
+          </div>
+          <div class="cmp-box">
+            <video id="cmpTeacherVideo" playsinline preload="metadata"></video>
+            <label class="cmp-empty" id="cmpTeacherEmpty" for="cmpTeacherInput">
+              <span class="cmp-empty-title">선생님 영상 고르기</span>
+              <span class="cmp-empty-sub">MP4 · MOV · 탭해서 선택</span>
+            </label>
+          </div>
+          <input class="sr-only" type="file" id="cmpTeacherInput" accept="video/*">
+          <p class="cmp-meta" id="cmpTeacherMeta" hidden></p>
+        </div>
+
+        <div class="cmp-pane">
+          <div class="cmp-head">
+            <span class="cmp-name" id="cmpMineName">내 영상</span>
+            <button class="cmp-chip" id="cmpMineMirror" type="button" aria-pressed="false" aria-label="내 영상 거울모드" disabled>거울</button>
+            <button class="cmp-chip" id="cmpMineSound" type="button" aria-pressed="false" aria-label="내 영상 소리" disabled>소리</button>
+            <label class="cmp-chip cmp-icon" for="cmpMineInput" aria-label="내 영상 고르기">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+            </label>
+          </div>
+          <div class="cmp-box">
+            <video id="cmpMineVideo" playsinline preload="metadata"></video>
+            <label class="cmp-empty" id="cmpMineEmpty" for="cmpMineInput">
+              <span class="cmp-empty-title">내 연습 영상 고르기</span>
+              <span class="cmp-empty-sub">MP4 · MOV · 탭해서 선택</span>
+            </label>
+          </div>
+          <input class="sr-only" type="file" id="cmpMineInput" accept="video/*">
+          <p class="cmp-meta" id="cmpMineMeta" hidden></p>
+        </div>
+      </div>
+
+      <div class="card cmp-controls">
+        <div class="cmp-transport">
+          <button class="btn" id="cmpRestart" type="button" disabled>처음으로</button>
+          <button class="btn key" id="cmpPlayBtn" type="button" disabled>
+            <svg class="glyph" aria-hidden="true"><use id="cmpPlayUse" href="#glyph-play"></use></svg>
+            <span id="cmpPlayLabel">동시 재생</span>
+          </button>
+        </div>
+
+        <h3 class="label" id="cmpSpeedLabel">배속</h3>
+        <div class="chips" id="cmpSpeedChips" role="group" aria-labelledby="cmpSpeedLabel">
+          <button class="chip" type="button" data-speed="0.5" aria-pressed="false">0.5x</button>
+          <button class="chip" type="button" data-speed="0.75" aria-pressed="false">0.75x</button>
+          <button class="chip" type="button" data-speed="0.9" aria-pressed="false">0.9x</button>
+          <button class="chip" type="button" data-speed="1" aria-pressed="true">1.0x</button>
+          <button class="chip" type="button" data-speed="1.25" aria-pressed="false">1.25x</button>
+        </div>
+
+        <h3 class="label" id="cmpSyncLabel">싱크 맞추기 · 내 영상</h3>
+        <div class="cmp-sync-row" role="group" aria-labelledby="cmpSyncLabel">
+          <button class="nudge" id="cmpSyncMinus" type="button" aria-label="내 영상 0.5초 늦추기">내 영상 −0.5초</button>
+          <button class="cmp-sync-val" id="cmpSyncVal" type="button" aria-label="싱크 0초로 되돌리기">0.0초</button>
+          <button class="nudge" id="cmpSyncPlus" type="button" aria-label="내 영상 0.5초 앞당기기">내 영상 +0.5초</button>
+        </div>
+        <p class="cmp-hint">＋는 내 영상을 0.5초 앞당겨(먼저) 선생님 동작에 맞추고, −는 0.5초 늦춥니다. 가운데 값을 누르면 0초로 돌아가요.</p>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -484,6 +632,8 @@
   var NS = 'stage-note:v1:';
   var SAMPLE_KEY = 'sample';
   var LAST_KEY = NS + 'last';
+  var VOICE_KEY = NS + 'voice';
+  var CMP_KEY = NS + 'cmp';
   var MEDIA_DB = 'stage-note-media';
   var MEDIA_STORE = 'media';
   var MEDIA_REC = 'last';
@@ -538,6 +688,17 @@
   var editToAB = $('editToAB'), editToPoint = $('editToPoint'), editSave = $('editSave'), editCancel = $('editCancel'), editHint = $('editHint');
   var sampleFoot = $('sampleFoot'), sampleReset = $('sampleReset'), fillFoot = $('fillFoot'), fillFromSample = $('fillFromSample');
   var nudgeBtns = document.querySelectorAll('.nudge');
+  var voiceBtn = $('voiceBtn'), voiceState = $('voiceState');
+  var tabPractice = $('tabPractice'), tabCompare = $('tabCompare'), practiceView = $('practiceView'), compareView = $('compareView');
+  var cmpTeacherVideo = $('cmpTeacherVideo'), cmpMineVideo = $('cmpMineVideo');
+  var cmpTeacherEmpty = $('cmpTeacherEmpty'), cmpMineEmpty = $('cmpMineEmpty');
+  var cmpTeacherMeta = $('cmpTeacherMeta'), cmpMineMeta = $('cmpMineMeta');
+  var cmpTeacherInput = $('cmpTeacherInput'), cmpMineInput = $('cmpMineInput');
+  var cmpTeacherMirror = $('cmpTeacherMirror'), cmpMineMirror = $('cmpMineMirror');
+  var cmpTeacherSound = $('cmpTeacherSound'), cmpMineSound = $('cmpMineSound');
+  var cmpTeacherName = $('cmpTeacherName'), cmpMineName = $('cmpMineName');
+  var cmpPlayBtn = $('cmpPlayBtn'), cmpPlayUse = $('cmpPlayUse'), cmpPlayLabel = $('cmpPlayLabel'), cmpRestart = $('cmpRestart');
+  var cmpSyncMinus = $('cmpSyncMinus'), cmpSyncPlus = $('cmpSyncPlus'), cmpSyncVal = $('cmpSyncVal');
 
   /* ---------------- state ---------------- */
   var S = {
@@ -551,6 +712,13 @@
     cues: [], peaks: null,
     editingId: null, pendingDeleteId: null,
     bigText: false, priming: false, justRestored: null
+  };
+
+  /* 2분할 비교 상태 (영상은 메모리에만 올립니다) */
+  var C = {
+    active: false, speed: 1, offset: 0, playing: false, raf: 0,
+    teacher: { el: cmpTeacherVideo, empty: cmpTeacherEmpty, meta: cmpTeacherMeta, input: cmpTeacherInput, mirrorBtn: cmpTeacherMirror, soundBtn: cmpTeacherSound, nameEl: cmpTeacherName, label: '선생님 (기준)', mirror: false, sound: true, url: null, name: '', loaded: false, duration: 0 },
+    mine: { el: cmpMineVideo, empty: cmpMineEmpty, meta: cmpMineMeta, input: cmpMineInput, mirrorBtn: cmpMineMirror, soundBtn: cmpMineSound, nameEl: cmpMineName, label: '내 영상', mirror: false, sound: false, url: null, name: '', loaded: false, duration: 0 }
   };
 
   /* ---------------- small helpers ---------------- */
@@ -834,6 +1002,7 @@
     savePos(true);
     cancelCountdown();
     stopTick();
+    lastSpokenCueId = null;
     S.playing = false;
     disposeMedia();
 
@@ -911,6 +1080,7 @@
     savePos(true);
     cancelCountdown();
     stopTick();
+    lastSpokenCueId = null;
     S.playing = false;
     disposeMedia();
     S.kind = 'sample'; S.loaded = true;
@@ -1025,6 +1195,309 @@
   var resizeT = 0;
   window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(drawWave, 120); });
 
+  /* ---------------- 음성 안내 (Web Speech API) ---------------- */
+  var voiceOn = true, voiceVoice = null, voicePendingText = null, voicePendingTimer = 0, voicePendingSince = 0;
+  var lastSpokenCueId = null;
+
+  function speechSupported() {
+    try { return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function'); } catch (e) { return false; }
+  }
+  function pickKoVoice() {
+    if (voiceVoice) return voiceVoice;
+    try {
+      var vs = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) {
+        var lg = String(vs[i].lang || '').toLowerCase();
+        if (lg === 'ko-kr' || lg.indexOf('ko') === 0) { voiceVoice = vs[i]; break; }
+      }
+    } catch (e) {}
+    return voiceVoice;
+  }
+  if (speechSupported() && window.speechSynthesis.addEventListener) {
+    try { window.speechSynthesis.addEventListener('voiceschanged', function () { voiceVoice = null; pickKoVoice(); }); } catch (e) {}
+  }
+  function loadVoiceSetting() { voiceOn = lsGet(VOICE_KEY) !== false; }
+  function saveVoiceSetting() { lsSet(VOICE_KEY, !!voiceOn); }
+
+  function stopSpeech() {
+    clearTimeout(voicePendingTimer); voicePendingTimer = 0;
+    voicePendingText = null; voicePendingSince = 0;
+    if (!speechSupported()) return;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  /* speechSynthesis가 없는 환경용 짧은 비프음 (AudioContext가 있을 때만) */
+  function voiceBeep(freq, dur) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!voiceBeep.ctx) voiceBeep.ctx = new AC();
+      var c = voiceBeep.ctx;
+      if (c.state === 'suspended' && c.resume) { try { c.resume(); } catch (e) {} }
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = freq;
+      var now = c.currentTime;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.22, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(now); o.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function speakNow(text) {
+    if (!voiceOn || !text) return;
+    if (!speechSupported()) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = 1.05;
+      u.pitch = 1;
+      u.volume = 1;
+      var v = pickKoVoice();
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  function speakCount(n) {
+    if (!voiceOn) return;
+    stopSpeech();
+    if (speechSupported()) speakNow(String(n));
+    else voiceBeep(660, 0.08);
+  }
+  function speakStart() {
+    if (!voiceOn) return;
+    if (speechSupported()) speakNow('시작');
+    else voiceBeep(1040, 0.16);
+  }
+
+  /* 큐시트 구간 안내 — 카운트다운 "시작" 발화가 아직 말중이면 끝난 뒤 이어서 읽습니다 */
+  function speakCueText(text) {
+    if (!voiceOn || !text) return;
+    var speaking = false;
+    try { speaking = speechSupported() && window.speechSynthesis.speaking; } catch (e) {}
+    if (speaking) {
+      voicePendingText = text; voicePendingSince = Date.now();
+      clearTimeout(voicePendingTimer);
+      voicePendingTimer = setTimeout(flushPendingCue, 100);
+      return;
+    }
+    speakNow(text);
+  }
+  function flushPendingCue() {
+    voicePendingTimer = 0;
+    if (!voiceOn) { voicePendingText = null; return; }
+    if (voicePendingText == null) return;
+    var speaking = false;
+    try { speaking = speechSupported() && window.speechSynthesis.speaking; } catch (e) {}
+    if (speaking && Date.now() - voicePendingSince < 1800) { voicePendingTimer = setTimeout(flushPendingCue, 100); return; }
+    var t = voicePendingText; voicePendingText = null;
+    speakNow(t);
+  }
+
+  function renderVoiceUI() {
+    if (!voiceBtn) return;
+    voiceBtn.setAttribute('aria-pressed', voiceOn ? 'true' : 'false');
+    voiceBtn.setAttribute('aria-label', voiceOn ? '음성 안내 켜짐, 누르면 끄기' : '음성 안내 꺼짐, 누르면 켜기');
+    voiceBtn.classList.toggle('on', voiceOn);
+    voiceBtn.classList.toggle('off', !voiceOn);
+    if (voiceState) voiceState.textContent = voiceOn ? '켜짐' : '꺼짐';
+  }
+
+  function toggleVoice() {
+    voiceOn = !voiceOn;
+    saveVoiceSetting();
+    renderVoiceUI();
+    if (!voiceOn) stopSpeech();
+    else lastSpokenCueId = null; /* 다시 켜면 지금 구간부터 읽어 줍니다 */
+  }
+
+  /* ---------------- 2분할 비교 ---------------- */
+  function loadCmpSettings() {
+    var st = lsGet(CMP_KEY);
+    if (st && typeof st === 'object') {
+      C.speed = SPEEDS.indexOf(Number(st.speed)) >= 0 ? Number(st.speed) : 1;
+      var off = Number(st.offset);
+      C.offset = isFinite(off) ? clamp(Math.round(off * 2) / 2, -10, 10) : 0;
+      C.teacher.mirror = !!st.teacherMirror;
+      C.mine.mirror = !!st.mineMirror;
+      C.teacher.sound = st.teacherSound !== false;
+      C.mine.sound = st.mineSound === true;
+    }
+  }
+  function saveCmpSettings() {
+    lsSet(CMP_KEY, { speed: C.speed, offset: C.offset, teacherMirror: C.teacher.mirror, mineMirror: C.mine.mirror, teacherSound: C.teacher.sound, mineSound: C.mine.sound });
+  }
+  function applyCmpToEls() {
+    ['teacher', 'mine'].forEach(function (k) {
+      var s = C[k];
+      if (!s || !s.el) return;
+      try { s.el.playbackRate = C.speed; s.el.defaultPlaybackRate = C.speed; s.el.preservesPitch = true; } catch (e) {}
+      s.el.classList.toggle('mirror', !!s.mirror);
+      s.el.muted = !s.sound;
+    });
+  }
+  function cmpOffsetText() {
+    var v = C.offset;
+    if (Math.abs(v) < 0.001) return '0.0초';
+    return (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '초';
+  }
+  function cmpError(kind, msg) {
+    var s = C[kind];
+    s.loaded = false; s.duration = 0;
+    s.empty.hidden = false;
+    s.meta.hidden = false; s.meta.classList.add('err'); s.meta.textContent = msg;
+    s.nameEl.textContent = s.label;
+    updateCmpUI();
+  }
+
+  function cmpOpenFile(kind, file) {
+    if (!file) return;
+    var s = C[kind];
+    var tp = (file.type || '').toLowerCase();
+    if (tp.indexOf('video/') !== 0 && !/\.(mp4|m4v|mov|webm|mkv|avi|ogv)$/i.test(file.name || '')) {
+      s.meta.hidden = false; s.meta.classList.add('err'); s.meta.textContent = '영상 파일만 열 수 있어요. (MP4 · MOV · WebM)';
+      return;
+    }
+    cmpPause(); updateCmpUI();
+    if (s.url) { try { URL.revokeObjectURL(s.url); } catch (e) {} }
+    s.url = URL.createObjectURL(file);
+    s.name = file.name || '영상';
+    s.loaded = false; s.duration = 0;
+    s.meta.hidden = false; s.meta.classList.remove('err');
+    s.meta.textContent = '여는 중… ' + s.name;
+    s.empty.hidden = false;
+    applyCmpToEls();
+    try { s.el.src = s.url; s.el.load(); } catch (e) {}
+  }
+
+  function cmpSeek(t) {
+    var th = C.teacher.loaded ? C.teacher : null, mh = C.mine.loaded ? C.mine : null;
+    if (th) { try { th.el.currentTime = clamp(t, 0, th.duration); } catch (e) {} }
+    if (mh) {
+      var target = th ? t + C.offset : t;
+      try { mh.el.currentTime = clamp(target, 0, mh.duration); } catch (e) {}
+    }
+  }
+
+  function cmpPlay() {
+    var th = C.teacher.loaded ? C.teacher : null, mh = C.mine.loaded ? C.mine : null;
+    if (!th && !mh) return;
+    var ref = th || mh;
+    if (ref.duration && ref.el.currentTime >= ref.duration - 0.05) cmpSeek(0);
+    applyCmpToEls();
+    if (th && mh) {
+      try { mh.el.currentTime = clamp(th.el.currentTime + C.offset, 0, mh.duration); } catch (e) {}
+    }
+    C.playing = true;
+    [th, mh].forEach(function (s) {
+      if (!s) return;
+      try {
+        var p = s.el.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {
+            cmpPause();
+            setCmpHint('재생을 시작하지 못했어요. 화면을 한 번 누른 뒤 다시 눌러 주세요.', true);
+          });
+        }
+      } catch (e) {}
+    });
+    if (!C.raf) C.raf = requestAnimationFrame(cmpTick);
+    updateCmpUI();
+  }
+
+  function cmpPause() {
+    C.playing = false;
+    if (C.raf) { try { cancelAnimationFrame(C.raf); } catch (e) {} C.raf = 0; }
+    ['teacher', 'mine'].forEach(function (k) { try { C[k].el.pause(); } catch (e) {} });
+  }
+
+  function cmpTick() {
+    C.raf = 0;
+    if (!C.playing || !C.active) return;
+    var th = C.teacher.loaded ? C.teacher : null, mh = C.mine.loaded ? C.mine : null;
+    if (th && mh) {
+      var target = clamp(th.el.currentTime + C.offset, 0, mh.duration);
+      if (!mh.el.ended && !mh.el.seeking && Math.abs(mh.el.currentTime - target) > 0.12) {
+        try { mh.el.currentTime = target; } catch (e) {}
+      }
+    }
+    var ref = th || mh;
+    if (!ref) { cmpPause(); updateCmpUI(); return; }
+    if (ref.el.ended || (ref.duration && ref.el.currentTime >= ref.duration - 0.01)) {
+      cmpPause(); updateCmpUI(); return;
+    }
+    C.raf = requestAnimationFrame(cmpTick);
+  }
+
+  var cmpHintTimer = 0;
+  function setCmpHint(text, warn) {
+    var el = $('cmpHint');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = !text;
+    el.classList.toggle('warn', !!warn);
+    clearTimeout(cmpHintTimer);
+    if (text) cmpHintTimer = setTimeout(function () { el.hidden = true; }, 3200);
+  }
+
+  function updateCmpUI() {
+    var ready = C.teacher.loaded || C.mine.loaded;
+    cmpPlayBtn.disabled = !ready;
+    cmpRestart.disabled = !ready;
+    var icon = C.playing ? '#glyph-pause' : '#glyph-play';
+    if (cmpPlayUse.getAttribute('href') !== icon) cmpPlayUse.setAttribute('href', icon);
+    var label = C.playing ? '일시정지' : '동시 재생';
+    if (cmpPlayLabel.textContent !== label) cmpPlayLabel.textContent = label;
+    cmpPlayBtn.setAttribute('aria-label', C.playing ? '동시 재생 일시정지' : '두 영상 동시 재생');
+    ['teacher', 'mine'].forEach(function (k) {
+      var s = C[k];
+      s.mirrorBtn.setAttribute('aria-pressed', s.mirror ? 'true' : 'false');
+      s.soundBtn.setAttribute('aria-pressed', s.sound ? 'true' : 'false');
+      s.mirrorBtn.disabled = !s.loaded;
+      s.soundBtn.disabled = !s.loaded;
+      s.nameEl.textContent = s.loaded ? (s.label.replace(/ \(기준\)$/, '') + ' · ' + s.name) : s.label;
+    });
+    var els = document.querySelectorAll('#cmpSpeedChips .chip');
+    for (var i = 0; i < els.length; i++) els[i].setAttribute('aria-pressed', Number(els[i].getAttribute('data-speed')) === C.speed ? 'true' : 'false');
+    if (cmpSyncVal) cmpSyncVal.textContent = cmpOffsetText();
+    if (!ready) setCmpHint('', false);
+  }
+
+  function cmpNudgeSync(d) {
+    C.offset = clamp(Math.round((C.offset + d) * 10) / 10, -10, 10);
+    saveCmpSettings();
+    if (C.teacher.loaded && C.mine.loaded) {
+      try { C.mine.el.currentTime = clamp(C.teacher.el.currentTime + C.offset, 0, C.mine.duration); } catch (e) {}
+    }
+    updateCmpUI();
+  }
+
+  function setMode(mode) {
+    var compare = mode === 'compare';
+    if (compare === C.active) return;
+    C.active = compare;
+    if (compare) {
+      stopPlayback();
+      practiceView.hidden = true;
+      compareView.hidden = false;
+      document.body.classList.add('mode-compare');
+      updateCmpUI();
+    } else {
+      cmpPause();
+      updateCmpUI();
+      compareView.hidden = true;
+      practiceView.hidden = false;
+      document.body.classList.remove('mode-compare');
+    }
+    tabPractice.setAttribute('aria-selected', compare ? 'false' : 'true');
+    tabCompare.setAttribute('aria-selected', compare ? 'true' : 'false');
+    tabPractice.tabIndex = compare ? -1 : 0;
+    tabCompare.tabIndex = compare ? 0 : -1;
+  }
+
   /* ---------------- playback ---------------- */
   var rafId = 0, lastTs = 0;
   function ensureTick() { if (!rafId) { lastTs = performance.now(); rafId = requestAnimationFrame(tick); } }
@@ -1075,6 +1548,7 @@
         seekRaw(start);
       } else {
         S.playing = false;
+        lastSpokenCueId = null;
         if (S.mediaEl) { try { S.mediaEl.currentTime = end; } catch (e) {} try { S.mediaEl.pause(); } catch (e) {} }
         S.t = end;
         savePos(true);
@@ -1103,6 +1577,7 @@
 
   var cdState = { active: false, timer: null, n: 0 };
   function cancelCountdown() {
+    stopSpeech();
     if (!cdState.active) return;
     clearTimeout(cdState.timer);
     cdState.timer = null; cdState.active = false;
@@ -1121,6 +1596,7 @@
     countdownEl.hidden = false;
     cdCap.textContent = '자세 잡기 · 탭하면 취소';
     showCdNum(n);
+    if (n > 0) speakCount(n);
     updatePlayUI();
     var step = function () {
       if (!cdState.active) return;
@@ -1128,9 +1604,11 @@
       if (cdState.n <= 0) {
         cdState.active = false; cdState.timer = null;
         countdownEl.hidden = true;
+        speakStart();
         done();
       } else {
         showCdNum(cdState.n);
+        speakCount(cdState.n);
         cdState.timer = setTimeout(step, 1000);
       }
     };
@@ -1200,6 +1678,7 @@
 
   function stopPlayback() {
     cancelCountdown();
+    lastSpokenCueId = null;
     S.playing = false;
     if (S.mediaEl) { try { S.mediaEl.pause(); } catch (e) {} }
     updatePlayUI();
@@ -1300,6 +1779,12 @@
   function updateBanner() {
     var t = S.t;
     var active = currentActiveCue();
+    if (active && S.playing && !S.priming && active.id !== lastSpokenCueId) {
+      lastSpokenCueId = active.id;
+      speakCueText(active.text);
+    } else if (!active) {
+      lastSpokenCueId = null;
+    }
     var key = active ? active.id + '|' + active.text + '|' + (active.sub || '') : (S.loaded ? (S.cues.length ? 'none' : 'empty') : 'idle');
     if (key !== lastBannerCueKey) {
       lastBannerCueKey = key;
@@ -1847,12 +2332,84 @@
     if (!editHint.hidden && editHint.classList.contains('err')) { editHint.hidden = true; editHint.classList.remove('err'); }
   });
 
+  /* ---------------- voice + compare controls ---------------- */
+  voiceBtn.addEventListener('click', toggleVoice);
+  tabPractice.addEventListener('click', function () { setMode('practice'); });
+  tabCompare.addEventListener('click', function () { setMode('compare'); });
+
+  ['teacher', 'mine'].forEach(function (k) {
+    var s = C[k];
+    s.el.addEventListener('loadedmetadata', function () {
+      var d = s.el.duration;
+      if (!isFinite(d) || d <= 0) { cmpError(k, '길이를 읽지 못했어요. 다른 형식으로 다시 시도해 주세요.'); return; }
+      s.loaded = true; s.duration = d;
+      s.empty.hidden = true;
+      s.meta.hidden = true; s.meta.classList.remove('err'); s.meta.textContent = '';
+      applyCmpToEls();
+      if (C.teacher.loaded && C.mine.loaded) cmpSeek(C.teacher.el.currentTime);
+      updateCmpUI();
+    });
+    s.el.addEventListener('error', function () {
+      if (!s.url) return;
+      cmpError(k, '이 영상을 재생하지 못했어요. MP4 · MOV 형식으로 다시 시도해 주세요.');
+    });
+    s.el.addEventListener('ended', function () {
+      if (!C.playing) return;
+      var ref = C.teacher.loaded ? C.teacher : (C.mine.loaded ? C.mine : null);
+      if (ref === s) { cmpPause(); updateCmpUI(); }
+    });
+    s.mirrorBtn.addEventListener('click', function () { s.mirror = !s.mirror; applyCmpToEls(); saveCmpSettings(); updateCmpUI(); });
+    s.soundBtn.addEventListener('click', function () { s.sound = !s.sound; applyCmpToEls(); saveCmpSettings(); updateCmpUI(); });
+    s.input.addEventListener('change', function () {
+      var f = s.input.files && s.input.files[0];
+      try { s.input.value = ''; } catch (e) {}
+      if (f) cmpOpenFile(k, f);
+    });
+  });
+
+  cmpPlayBtn.addEventListener('click', function () {
+    if (C.playing) { cmpPause(); updateCmpUI(); }
+    else cmpPlay();
+  });
+  cmpRestart.addEventListener('click', function () {
+    if (!(C.teacher.loaded || C.mine.loaded)) return;
+    cmpPause();
+    cmpSeek(0);
+    updateCmpUI();
+  });
+  cmpSyncMinus.addEventListener('click', function () { cmpNudgeSync(-0.5); });
+  cmpSyncPlus.addEventListener('click', function () { cmpNudgeSync(0.5); });
+  cmpSyncVal.addEventListener('click', function () {
+    C.offset = 0;
+    saveCmpSettings();
+    if (C.teacher.loaded && C.mine.loaded) {
+      try { C.mine.el.currentTime = clamp(C.teacher.el.currentTime, 0, C.mine.duration); } catch (e) {}
+    }
+    updateCmpUI();
+  });
+  var cmpSpeedEls = document.querySelectorAll('#cmpSpeedChips .chip');
+  for (var csi = 0; csi < cmpSpeedEls.length; csi++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        C.speed = Number(btn.getAttribute('data-speed'));
+        applyCmpToEls();
+        saveCmpSettings();
+        updateCmpUI();
+      });
+    })(cmpSpeedEls[csi]);
+  }
+
   /* ---------------- init ---------------- */
   window.addEventListener('pagehide', function () { savePos(true); });
   window.addEventListener('beforeunload', function () { savePos(true); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') savePos(true); });
 
   function init() {
+    loadVoiceSetting();
+    renderVoiceUI();
+    loadCmpSettings();
+    applyCmpToEls();
+    updateCmpUI();
     renderAll();
     restoreLastSession();
   }
