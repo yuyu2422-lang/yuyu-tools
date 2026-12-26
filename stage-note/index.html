@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>무대노트</title>
+<meta name="description" content="무용·입시 연습용 구간반복과 안무 큐시트">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14181F">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="무대노트">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F1F3F5;
+    --text: #111214;
+    --quiet: #5F6570;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --green: #16A34A;
+    --amber: #B45309;
+    --amber-bg: rgba(180, 83, 9, .12);
+    --danger: #DC2626;
+    --danger-bg: rgba(220, 38, 38, .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgba(255, 255, 255, .075);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, .16);
+      --danger: #F87171;
+      --danger-bg: rgba(248, 113, 113, .14);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "SamsungOne", "Malgun Gothic", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-appearance: none; appearance: none; }
+  button:disabled { opacity: .42; cursor: default; }
+  button:disabled:active { transform: none; }
+  [hidden] { display: none !important; }
+  .glyph { width: 20px; height: 20px; flex: none; display: block; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 16px 14px 0; }
+  .top { margin: 4px 0 14px; }
+  .top h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .top p { margin: 5px 0 0; font-size: 13px; line-height: 1.45; color: var(--quiet); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  @media (min-width: 880px) {
+    .wrap { padding: 24px 20px 0; }
+    .grid { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: 16px; align-items: start; }
+    .col { gap: 16px; }
+  }
+
+  .card { background: var(--card); border-radius: 20px; padding: 16px; min-width: 0; }
+  .card-title { margin: 0 0 10px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .card-head .card-title { margin: 0; }
+  .count { font-size: 13px; color: var(--quiet); font-weight: 600; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 14px; font-weight: 700; line-height: 1.2; transition: transform .12s ease-out, background .15s ease-out, opacity .15s ease-out; }
+  .btn:active { transform: scale(.97); }
+  .btn.key { background: var(--key); color: var(--on-key); }
+  .btn.block { width: 100%; }
+  .btn.danger { background: var(--danger); color: #FFFFFF; }
+  @media (prefers-color-scheme: dark) { .btn.danger { color: #111214; } }
+
+  .btn:focus-visible, .icon-btn:focus-visible, .chip:focus-visible, .nudge:focus-visible, .tbtn:focus-visible,
+  .mini-btn:focus-visible, .switch:focus-visible, .cue-main:focus-visible, .loop-count:focus-visible, .progress:focus-visible {
+    outline: 2px solid var(--key); outline-offset: 2px;
+  }
+  .stage .tbtn:focus-visible, .stage .progress:focus-visible { outline-color: #FFFFFF; }
+
+  /* open card */
+  .file-btn { width: 100%; min-height: 50px; font-size: 15px; }
+  .sample-btn { width: 100%; min-height: 48px; margin-top: 8px; padding: 8px 12px; font-size: 13.5px; font-weight: 600; line-height: 1.35; text-align: center; }
+  .file-meta { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--quiet); overflow-wrap: anywhere; }
+  .file-meta.err { color: var(--danger); }
+  .saved-line { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--quiet); overflow-wrap: anywhere; }
+  .keep-line { display: flex; align-items: flex-start; gap: 7px; margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--fill); font-size: 12.5px; line-height: 1.4; color: var(--quiet); overflow-wrap: anywhere; }
+  .keep-line::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 4px; border-radius: 50%; background: var(--green); }
+  .keep-line.warn::before { background: var(--amber); }
+  .card.need { box-shadow: 0 0 0 2px var(--amber); }
+
+  /* stage */
+  .stage {
+    position: relative; overflow: hidden; color: #FFFFFF; padding: 14px;
+    background-color: #14181F;
+    background-image:
+      radial-gradient(120% 115% at 82% 20%, rgba(44, 84, 154, .80) 0%, rgba(25, 48, 92, .42) 42%, rgba(12, 18, 32, 0) 76%),
+      linear-gradient(158deg, #0A101C 0%, #111E36 48%, #1A3055 100%);
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+  .stage-visual { position: relative; border-radius: 12px; overflow: hidden; background: rgba(255, 255, 255, .08); min-height: 164px; display: flex; align-items: center; justify-content: center; }
+  .stage-visual.has-media { min-height: 0; }
+  .stage-visual.has-video { background: #000000; }
+  .stage-empty { padding: 26px 18px; text-align: center; }
+  .stage-empty-title { margin: 0; font-size: 15px; font-weight: 700; }
+  .stage-empty-sub { margin: 6px 0 0; font-size: 12px; color: rgba(255, 255, 255, .72); letter-spacing: .02em; }
+  #waveCanvas { display: block; width: 100%; height: 156px; }
+  .stage-visual video { display: block; max-width: 100%; max-height: 54vh; width: auto; height: auto; margin: 0 auto; object-fit: contain; background: #000000; }
+  .stage-visual video.mirror { transform: scaleX(-1); }
+  .stage-visual audio { display: none; }
+  .stage-badges { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; z-index: 3; pointer-events: none; }
+  .badge { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(20, 24, 31, .62); font-size: 12px; font-weight: 600; color: #FFFFFF; }
+  .countdown { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: rgba(10, 12, 16, .82); cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .cd-num { font-size: clamp(88px, min(30vw, 18vh), 130px); font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: #FFFFFF; }
+  .cd-cap { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .78); }
+
+  .time-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .time-now { font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+  .time-total { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .72); }
+  .limit-tag { margin-left: auto; display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 12px; background: rgba(255, 255, 255, .14); color: #FFFFFF; font-size: 12px; font-weight: 700; line-height: 1.3; }
+  .limit-tag.over { background: #FBBF24; color: #111214; }
+
+  .progress { position: relative; height: 48px; margin-top: 2px; touch-action: none; cursor: pointer; }
+  .progress[aria-disabled="true"] { cursor: default; opacity: .5; }
+  .ptrack { position: absolute; left: 0; right: 0; bottom: 14px; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, .22); }
+  .pfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 999px; background: #FFFFFF; }
+  .pthumb { position: absolute; top: 50%; left: 0%; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; transform: translate(-50%, -50%); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+  .pmark { position: absolute; bottom: 10px; width: 2px; height: 16px; margin-left: -1px; background: #FFFFFF; border-radius: 1px; }
+  .pmark span { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 10px; font-weight: 700; line-height: 1; color: #FFFFFF; white-space: nowrap; }
+  .pmark.edge-l span { left: 0; transform: none; }
+  .pmark.edge-r span { left: auto; right: 0; transform: none; }
+  .pmark.lim { background: #FBBF24; }
+  .pmark.lim span { color: #FBBF24; }
+  .stage.over .pfill { background: #FBBF24; }
+  .stage.over .pthumb { background: #FBBF24; }
+  .stage.over .time-now { color: #FBBF24; }
+
+  .transport { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 8px; margin-top: 4px; }
+  .tbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 52px; padding: 0 10px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .14); color: #FFFFFF; font-size: 14px; font-weight: 700; transition: transform .12s ease-out, background .15s ease-out, opacity .15s ease-out; }
+  .tbtn:active { transform: scale(.97); }
+  .tbtn.play { background: #FFFFFF; color: #111214; font-size: 16px; }
+  .mirror-btn { width: 100%; min-height: 46px; margin-top: 8px; font-size: 13.5px; }
+  .mirror-btn small { font-size: 11px; font-weight: 600; opacity: .7; margin-left: 2px; }
+  .mirror-btn.on { background: #FFFFFF; color: #111214; }
+
+  /* banner */
+  .banner { display: flex; flex-direction: column; }
+  .banner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-bottom: 4px; }
+  .banner-kicker { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  .dot.live { background: var(--green); }
+  .banner-text { margin: 0; font-size: clamp(29px, 8.4vw, 48px); font-weight: 800; line-height: 1.16; letter-spacing: -0.02em; min-height: 2.32em; text-wrap: balance; }
+  .banner.is-empty .banner-text { color: var(--quiet); font-weight: 700; }
+  .banner.big .banner-text { font-size: clamp(42px, 12.6vw, 92px); line-height: 1.12; min-height: 2.24em; }
+  .banner-sub { margin: 2px 0 0; font-size: 14px; line-height: 1.45; color: var(--quiet); }
+  .banner-next { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--quiet); overflow-wrap: anywhere; }
+  .mini-btn { min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600; flex: none; }
+  .mini-btn[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  /* A-B */
+  .ab-len { font-size: 13px; color: var(--quiet); font-weight: 600; }
+  .ab-row { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+  .ab-key { width: 28px; height: 28px; border-radius: 8px; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: var(--quiet); flex: none; }
+  .ab-time { flex: 1; min-width: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+  .nudge { min-height: 44px; min-width: 62px; padding: 0 10px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 13px; font-weight: 600; flex: none; transition: transform .12s ease-out; }
+  .nudge:active { transform: scale(.96); }
+  .ab-set { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .ab-set .btn { padding: 0 6px; min-height: 48px; }
+  .loop-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 44px; }
+  .switch { position: relative; width: 60px; height: 44px; padding: 0; border: 0; background: transparent; flex: none; }
+  .switch::before { content: ""; position: absolute; left: 4px; right: 4px; top: 8px; bottom: 8px; border-radius: 999px; background: var(--fill); transition: background .15s ease-out; }
+  .sw-knob { position: absolute; top: 11px; left: 7px; width: 22px; height: 22px; border-radius: 50%; background: var(--text); opacity: .55; transition: transform .15s ease-out, background .15s ease-out, opacity .15s ease-out; }
+  .switch[aria-checked="true"]::before { background: var(--key); }
+  .switch[aria-checked="true"] .sw-knob { transform: translateX(26px); background: var(--on-key); opacity: 1; }
+  .loop-label { font-size: 14px; font-weight: 600; color: var(--quiet); }
+  .loop-count { margin-left: auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 13px; font-weight: 700; }
+  .hint { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+  .hint.warn { color: var(--amber); }
+
+  /* settings chips */
+  .label { margin: 14px 0 8px; font-size: 12.5px; font-weight: 700; color: var(--quiet); letter-spacing: 0; }
+  .card-title + .label { margin-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { min-height: 44px; min-width: 46px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 14px; font-weight: 600; transition: transform .12s ease-out, background .15s ease-out; }
+  .chip:active { transform: scale(.97); }
+  .chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+
+  /* cue sheet */
+  .add-form { margin: 0; }
+  .add-row { display: flex; gap: 8px; }
+  .field { flex: 1; min-width: 0; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); font-size: 16px; -webkit-appearance: none; appearance: none; }
+  .field::placeholder { color: var(--faint); opacity: 1; }
+  .field:focus { outline: 2px solid var(--key); outline-offset: -2px; }
+  .add-row .btn { flex: none; min-width: 64px; }
+  .scope-hint { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--quiet); }
+  .scope-hint.err { color: var(--danger); }
+  .edit-panel { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--fill); display: flex; flex-direction: column; gap: 8px; }
+  .edit-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .edit-panel .field { background: var(--card); }
+  .edit-range { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--quiet); overflow-wrap: anywhere; }
+  .edit-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .edit-row .btn { flex: 1; }
+  .cue-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .cue-item { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
+  .cue-main { flex: 1; min-width: 0; min-height: 56px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 2px; transition: transform .12s ease-out, background .15s ease-out; }
+  .cue-main:active { transform: scale(.98); }
+  .cue-item.active .cue-main { background: var(--key); color: var(--on-key); }
+  .cue-time { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .cue-text { font-size: 14.5px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .cue-sub { font-size: 12px; line-height: 1.35; color: var(--quiet); overflow-wrap: anywhere; }
+  .cue-item.active .cue-time, .cue-item.active .cue-sub { color: inherit; opacity: .72; }
+  .icon-btn { width: 44px; height: 44px; min-height: 44px; align-self: center; border: 0; border-radius: 12px; background: var(--fill); color: var(--text); display: inline-flex; align-items: center; justify-content: center; flex: none; transition: transform .12s ease-out; }
+  .icon-btn:active { transform: scale(.94); }
+  .cue-confirm { flex: 1; min-width: 0; min-height: 56px; padding: 8px 10px; border-radius: 12px; background: var(--danger-bg); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cue-confirm-text { flex: 1; min-width: 104px; font-size: 13px; font-weight: 700; color: var(--danger); }
+  .cue-confirm .btn { min-height: 44px; padding: 0 12px; font-size: 13px; }
+  .cue-empty { margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--fill); font-size: 13px; line-height: 1.5; color: var(--quiet); }
+  .cue-empty p { margin: 0; }
+  .sample-foot, .fill-foot { margin-top: 10px; }
+  .foot-note { margin: 2px 4px 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
+
+  /* 가로모드(휴대폰을 눕힌 화면) — 왼쪽 플레이어·큰 글씨 배너 / 오른쪽 구간반복·설정·큐시트를 2단으로 */
+  @media (min-width: 560px) and (max-width: 879px) and (orientation: landscape) {
+    .grid { grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr); align-items: start; }
+  }
+  @media (min-width: 560px) and (orientation: landscape) and (max-height: 560px) {
+    .wrap { padding: 12px 14px 0; }
+    .top { margin: 0 0 10px; }
+    .top h1 { font-size: 22px; }
+    .top p { margin-top: 3px; font-size: 12.5px; }
+    .card { border-radius: 18px; padding: 14px; }
+    .stage { padding: 12px; }
+    .stage-visual { min-height: 108px; }
+    .stage-visual video { max-height: 42vh; }
+    .stage-empty { padding: 16px 12px; }
+    #waveCanvas { height: 100px; }
+    .cd-num { font-size: clamp(48px, 20vh, 92px); }
+    .time-now { font-size: 28px; }
+    .transport .tbtn { min-height: 48px; }
+    .mirror-btn { min-height: 44px; }
+    .banner-text { font-size: clamp(24px, 5.2vw, 36px); }
+    .banner.big .banner-text { font-size: clamp(34px, 8.4vw, 60px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="glyph-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.2 9.3 12 4.5l4.8 4.8M4.5 19.5h15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="glyph-play" viewBox="0 0 24 24"><path d="M8 5.1v13.8a.6.6 0 0 0 .92.51l10.6-6.9a.6.6 0 0 0 0-1.02L8.92 4.59A.6.6 0 0 0 8 5.1z" fill="currentColor"/></symbol>
+  <symbol id="glyph-pause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/><rect x="13.7" y="5" width="3.8" height="14" rx="1.1" fill="currentColor"/></symbol>
+  <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6.2 6.2 17.8 17.8M17.8 6.2 6.2 17.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-eye" viewBox="0 0 24 24"><path d="M2.4 12s3.9-6.4 9.6-6.4S21.6 12 21.6 12s-3.9 6.4-9.6 6.4S2.4 12 2.4 12z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></symbol>
+  <symbol id="glyph-pencil" viewBox="0 0 24 24"><path d="M4.6 19.4l.9-4 10.4-10.4a1.4 1.4 0 0 1 2 0l1.1 1.1a1.4 1.4 0 0 1 0 2L8.6 18.5l-4 .9zM14.4 6.6l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.6h5V7M6.6 7l1 12.4h8.8l1-12.4M10 10.8v5.6M14 10.8v5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div class="wrap">
+  <header class="top">
+    <h1>무대노트</h1>
+    <p>무용·입시 연습용 구간반복과 안무 큐시트. 음원·영상은 이 기기 안에서만 열립니다.</p>
+  </header>
+
+  <main class="grid">
+    <div class="col">
+      <!-- 파일 열기 -->
+      <section class="card" id="openCard" aria-labelledby="openTitle">
+        <h2 class="card-title" id="openTitle">연습할 파일</h2>
+        <label class="btn key file-btn" for="fileInput">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+          <span>음원·영상 열기</span>
+        </label>
+        <input class="sr-only" type="file" id="fileInput" accept="audio/*,video/*">
+        <button class="btn sample-btn" id="sampleBtn" type="button">‘신명’ 6막 한국무용 샘플 큐시트 불러오기</button>
+        <p class="file-meta" id="fileMeta">아직 연 파일이 없어요. MP3·M4A·WAV·MP4·MOV 파일을 열어 보세요.</p>
+        <p class="saved-line" id="savedLine" hidden></p>
+        <p class="keep-line" id="keepLine" hidden></p>
+      </section>
+
+      <!-- 플레이어 -->
+      <section class="card stage" id="stageCard" aria-label="플레이어">
+        <div class="stage-visual" id="stageVisual">
+          <div class="stage-empty" id="stageEmpty">
+            <p class="stage-empty-title">무대에 오를 음원·영상을 열어 주세요</p>
+            <p class="stage-empty-sub">MP3 · M4A · WAV · MP4 · MOV</p>
+          </div>
+          <canvas id="waveCanvas" aria-hidden="true" hidden></canvas>
+          <div class="stage-badges">
+            <span class="badge" id="kindBadge" hidden></span>
+          </div>
+          <div class="countdown" id="countdown" hidden role="button" aria-label="카운트다운 취소">
+            <span class="cd-num" id="cdNum">3</span>
+            <span class="cd-cap" id="cdCap">자세 잡기 · 탭하면 취소</span>
+          </div>
+        </div>
+
+        <div class="time-row">
+          <span class="time-now" id="timeNow">0:00.0</span>
+          <span class="time-total" id="timeTotal">/ 0:00</span>
+          <span class="limit-tag" id="limitTag" hidden></span>
+        </div>
+
+        <div class="progress" id="progress" role="slider" tabindex="-1" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-disabled="true">
+          <div class="ptrack">
+            <div class="pfill" id="pfill"></div>
+            <div class="pmark a" id="markA" hidden><span>A</span></div>
+            <div class="pmark b" id="markB" hidden><span>B</span></div>
+            <div class="pmark lim" id="markLim" hidden><span id="markLimTxt">2:00</span></div>
+            <div class="pthumb" id="pthumb"></div>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button class="tbtn" id="back5" type="button" aria-label="5초 뒤로">−5초</button>
+          <button class="tbtn play" id="playBtn" type="button" disabled>
+            <svg class="glyph" aria-hidden="true"><use id="playUse" href="#glyph-play"></use></svg>
+            <span id="playLabel">재생</span>
+          </button>
+          <button class="tbtn" id="fwd5" type="button" aria-label="5초 앞으로">+5초</button>
+        </div>
+
+        <button class="tbtn mirror-btn" id="mirrorBtn" type="button" aria-pressed="false" hidden>
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-eye"></use></svg>
+          <span>거울모드 <small>좌우 반전</small></span>
+        </button>
+      </section>
+
+      <!-- 큰 글씨 배너 -->
+      <section class="card banner" id="bannerCard" aria-label="현재 구간 큐시트">
+        <div class="banner-head">
+          <span class="banner-kicker"><i class="dot" id="liveDot"></i><span id="bannerTime">0:00</span> <span id="bannerState">· 대기</span> <span id="bannerLoop"></span></span>
+          <button class="mini-btn" id="bigToggle" type="button" aria-pressed="false">글자 크게</button>
+        </div>
+        <p class="banner-text" id="bannerText">큐시트 메모가 여기에 크게 표시됩니다</p>
+        <p class="banner-sub" id="bannerSub" hidden></p>
+        <p class="banner-next" id="bannerNext" hidden></p>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- A-B 구간반복 -->
+      <section class="card" aria-labelledby="abTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="abTitle">구간반복 A–B</h2>
+          <span class="ab-len" id="abLen"></span>
+        </div>
+
+        <div class="ab-row">
+          <span class="ab-key" aria-hidden="true">A</span>
+          <span class="ab-time" id="aTime">—</span>
+          <button class="nudge" type="button" data-bound="a" data-delta="-0.5" aria-label="A 시작 0.5초 앞당기기" disabled>−0.5초</button>
+          <button class="nudge" type="button" data-bound="a" data-delta="0.5" aria-label="A 시작 0.5초 늦추기" disabled>+0.5초</button>
+        </div>
+        <div class="ab-row">
+          <span class="ab-key" aria-hidden="true">B</span>
+          <span class="ab-time" id="bTime">—</span>
+          <button class="nudge" type="button" data-bound="b" data-delta="-0.5" aria-label="B 끝 0.5초 앞당기기" disabled>−0.5초</button>
+          <button class="nudge" type="button" data-bound="b" data-delta="0.5" aria-label="B 끝 0.5초 늦추기" disabled>+0.5초</button>
+        </div>
+
+        <div class="ab-set">
+          <button class="btn" id="setA" type="button" disabled>A 시작</button>
+          <button class="btn" id="setB" type="button" disabled>B 끝</button>
+          <button class="btn" id="clearAB" type="button" disabled>반복 해제</button>
+        </div>
+
+        <p class="hint warn" id="abHint" hidden></p>
+
+        <div class="loop-row">
+          <button class="switch" id="loopSwitch" type="button" role="switch" aria-checked="true" aria-label="무한반복" disabled><span class="sw-knob"></span></button>
+          <span class="loop-label">무한반복</span>
+          <button class="loop-count" id="loopCount" type="button" aria-label="반복 횟수 0회, 누르면 초기화" disabled>반복 0회</button>
+        </div>
+      </section>
+
+      <!-- 배속 · 카운트다운 · 제한시간 -->
+      <section class="card" aria-labelledby="setTitle">
+        <h2 class="card-title" id="setTitle">배속 · 카운트다운 · 제한시간</h2>
+
+        <h3 class="label" id="speedLabel">배속</h3>
+        <div class="chips" id="speedChips" role="group" aria-labelledby="speedLabel">
+          <button class="chip" type="button" data-speed="0.5" aria-pressed="false" disabled>0.5x</button>
+          <button class="chip" type="button" data-speed="0.75" aria-pressed="false" disabled>0.75x</button>
+          <button class="chip" type="button" data-speed="0.9" aria-pressed="false" disabled>0.9x</button>
+          <button class="chip" type="button" data-speed="1" aria-pressed="true" disabled>1.0x</button>
+          <button class="chip" type="button" data-speed="1.25" aria-pressed="false" disabled>1.25x</button>
+        </div>
+
+        <h3 class="label" id="cdLabel">자세 잡기 카운트다운</h3>
+        <div class="chips" id="countChips" role="group" aria-labelledby="cdLabel">
+          <button class="chip" type="button" data-count="0" aria-pressed="true" disabled>바로</button>
+          <button class="chip" type="button" data-count="3" aria-pressed="false" disabled>3초</button>
+          <button class="chip" type="button" data-count="5" aria-pressed="false" disabled>5초</button>
+        </div>
+
+        <h3 class="label" id="limLabel">입시 제한시간</h3>
+        <div class="chips" id="limitChips" role="group" aria-labelledby="limLabel">
+          <button class="chip" type="button" data-limit="0" aria-pressed="true" disabled>제한없음</button>
+          <button class="chip" type="button" data-limit="120" aria-pressed="false" disabled>2분</button>
+          <button class="chip" type="button" data-limit="180" aria-pressed="false" disabled>3분</button>
+        </div>
+        <p class="hint" id="limitHint">2분·3분을 고르면 진행 바에 제한시간 표시가 생기고, 넘으면 진행 바와 시간이 노란색으로 바뀝니다.</p>
+      </section>
+
+      <!-- 안무 큐시트 -->
+      <section class="card" aria-labelledby="cueTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="cueTitle">안무 큐시트</h2>
+          <span class="count" id="cueCount">0개</span>
+        </div>
+
+        <form class="add-form" id="addForm" novalidate>
+          <div class="add-row">
+            <input class="field" id="cueInput" type="text" maxlength="60" placeholder="메모 (예: 1막 도입 · 호흡 길게)" autocomplete="off" enterkeyhint="done" aria-label="큐시트 메모" disabled>
+            <button class="btn key" id="addBtn" type="submit" disabled>추가</button>
+          </div>
+          <p class="scope-hint" id="scopeHint">음원·영상을 열거나 샘플 큐시트를 불러오면 메모를 추가할 수 있어요.</p>
+        </form>
+
+        <div class="edit-panel" id="editPanel" hidden>
+          <p class="edit-title">큐시트 메모 수정</p>
+          <input class="field" id="editInput" type="text" maxlength="60" autocomplete="off" aria-label="수정할 메모">
+          <p class="edit-range" id="editRange"></p>
+          <div class="edit-row">
+            <button class="btn" id="editToAB" type="button">지금 A–B로 구간 변경</button>
+            <button class="btn" id="editToPoint" type="button">현재 시점으로</button>
+          </div>
+          <p class="scope-hint" id="editHint" hidden></p>
+          <div class="edit-row">
+            <button class="btn key" id="editSave" type="button">저장</button>
+            <button class="btn" id="editCancel" type="button">취소</button>
+          </div>
+        </div>
+
+        <div class="cue-list" id="cueList"></div>
+
+        <div class="cue-empty" id="cueEmpty" hidden>
+          <p>아직 큐시트 메모가 없어요. A–B를 잡고 위에 메모를 추가하거나, ‘신명’ 6막 샘플 큐시트를 불러 보세요.</p>
+        </div>
+
+        <div class="sample-foot" id="sampleFoot" hidden>
+          <button class="mini-btn" id="sampleReset" type="button">샘플 큐시트 처음 상태로 되돌리기</button>
+        </div>
+        <div class="fill-foot" id="fillFoot" hidden>
+          <button class="btn block" id="fillFromSample" type="button">이 파일에 ‘신명’ 6막 큐시트 채우기</button>
+        </div>
+      </section>
+
+      <p class="foot-note">파일은 서버로 전송되지 않고 이 기기 안에서만 재생됩니다. 큐시트는 파일 이름 기준으로 저장되어, 같은 파일을 다시 열면 자동으로 복원됩니다.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------- constants ---------------- */
+  var NS = 'stage-note:v1:';
+  var SAMPLE_KEY = 'sample';
+  var LAST_KEY = NS + 'last';
+  var MEDIA_DB = 'stage-note-media';
+  var MEDIA_STORE = 'media';
+  var MEDIA_REC = 'last';
+  var SAMPLE_DURATION = 204; /* 3분 24초 */
+  var POINT_WINDOW = 3;      /* 시점 메모가 화면에 머무는 시간(초) */
+  var MAX_CUES = 80;
+  var SPEEDS = [0.5, 0.75, 0.9, 1, 1.25];
+  var COUNTDOWNS = [0, 3, 5];
+  var LIMITS = [0, 120, 180];
+  var VIDEO_EXT = /\.(mp4|m4v|mov|webm|mkv)$/i;
+  var AUDIO_EXT = /\.(mp3|m4a|wav|ogg|oga|aac|flac|opus)$/i;
+
+  /* '신명' 3:24 음원 분석(6막)에서 뽑은 샘플 큐시트 17개 */
+  var SAMPLE_CUES = [
+    [0, 10, '1막 도입 · 고요', 'B-C 정지 · 어깨 호흡만 · 깊은 굴신 · 아래 시선 → 정면'],
+    [10, 25, '1막 도입 · 전진 4보', 'B-C → C · 오른팔 먼저 감아 올리기 · 호흡 길게 내쉬기'],
+    [25, 45, '1막 도입 · 사선 열기', 'C → C-R · 양팔 수평으로 넓게 · 왼발 축 반 바퀴 · F-R 응시'],
+    [45, 60, '2막 고조 · 3보 디딤', 'C-R → F-L · 어깨 먼저 툭 쳐 올린 뒤 팔 뻗기 · 경쾌한 3보'],
+    [60, 72, '2막 고조 · 반회전 2회', 'F-L → C 곡선 · 양팔 큰 원 그리기 · 착지 굴신'],
+    [72, 85, '2막 고조 · 머리 위 팔', 'C → C-L · 한 팔 머리 위, 한 팔 허리 뒤 · 가볍게 솟구침'],
+    [85, 98, '3막 이완 · 가슴 앞 모으기', 'C-L 정지 · 무릎 깊게 굽혀 낮추기 · 2초 정적'],
+    [98, 110, '3막 이완 · 바닥 선 긋기', '낮은 자세 유지 · 손끝 힘 빼고 느리게 · 중심 좌 → 우'],
+    [110, 120, '3막 이완 · 기립', '낮음 → C · 척추 말아 올리듯 서기 · 정면 응시'],
+    [120, 138, '4막 가속 · 잔걸음 전진', 'C → F-R · 팔꿈치 접었다 펴기 반복 · 단호한 눈빛'],
+    [138, 158, '4막 가속 · 큰 원', 'F-R → B-L · 양팔 번갈아 하늘로 · 큰 보폭 스텝'],
+    [158, 175, '4막 가속 · 정중앙 집결', 'B-L → C · 어깨·손목 털어내기 · 엇박 스텝'],
+    [175, 185, '5막 절정 · 연속 회전', 'C 정중앙 · 팔 머리 위로 휘감아 내리치기 · 2~3바퀴'],
+    [185, 193, '5막 절정 · 발 구르기', 'C → F-C · 가슴 활짝 열기 · 연속 디딤'],
+    [193, 195, '5막 절정 · 피니시 포즈', 'F-C 정지 · 오른팔 대각선 위 · 숨 딱 멈추기'],
+    [195, 201, '6막 맺음 · 팔 거두기', 'F-C · 힘 빼고 가슴 앞으로 · 깊은 굴신 · 긴 호흡'],
+    [201, 204, '6막 맺음 · 정지', 'F-C 마침 · 두 발 모으고 고요히 · 음악 끝나고 2초']
+  ];
+
+  /* ---------------- dom ---------------- */
+  function $(id) { return document.getElementById(id); }
+
+  var openCard = $('openCard'), bannerCard = $('bannerCard'), stageCard = $('stageCard'), stageVisual = $('stageVisual');
+  var stageEmpty = $('stageEmpty'), waveCanvas = $('waveCanvas'), kindBadge = $('kindBadge');
+  var countdownEl = $('countdown'), cdNum = $('cdNum'), cdCap = $('cdCap');
+  var timeNow = $('timeNow'), timeTotal = $('timeTotal'), limitTag = $('limitTag');
+  var progress = $('progress'), pfill = $('pfill'), pthumb = $('pthumb');
+  var markA = $('markA'), markB = $('markB'), markLim = $('markLim'), markLimTxt = $('markLimTxt');
+  var playBtn = $('playBtn'), playUse = $('playUse'), playLabel = $('playLabel'), back5 = $('back5'), fwd5 = $('fwd5'), mirrorBtn = $('mirrorBtn');
+  var bannerTime = $('bannerTime'), bannerState = $('bannerState'), bannerLoop = $('bannerLoop');
+  var bannerText = $('bannerText'), bannerSub = $('bannerSub'), bannerNext = $('bannerNext'), bigToggle = $('bigToggle'), liveDot = $('liveDot');
+  var aTime = $('aTime'), bTime = $('bTime'), abLen = $('abLen'), abHint = $('abHint');
+  var setA = $('setA'), setB = $('setB'), clearAB = $('clearAB'), loopSwitch = $('loopSwitch'), loopCount = $('loopCount');
+  var fileInput = $('fileInput'), sampleBtn = $('sampleBtn'), fileMeta = $('fileMeta'), savedLine = $('savedLine'), keepLine = $('keepLine');
+  var cueList = $('cueList'), cueEmpty = $('cueEmpty'), cueCount = $('cueCount'), addForm = $('addForm');
+  var cueInput = $('cueInput'), addBtn = $('addBtn'), scopeHint = $('scopeHint');
+  var editPanel = $('editPanel'), editInput = $('editInput'), editRange = $('editRange');
+  var editToAB = $('editToAB'), editToPoint = $('editToPoint'), editSave = $('editSave'), editCancel = $('editCancel'), editHint = $('editHint');
+  var sampleFoot = $('sampleFoot'), sampleReset = $('sampleReset'), fillFoot = $('fillFoot'), fillFromSample = $('fillFromSample');
+  var nudgeBtns = document.querySelectorAll('.nudge');
+
+  /* ---------------- state ---------------- */
+  var S = {
+    kind: 'none',            /* none | audio | video | sample */
+    loaded: false,
+    fileKey: null, fileName: '', fileSize: 0, file: null,
+    mediaEl: null, mediaUrl: null,
+    duration: 0, t: 0, playing: false,
+    a: null, b: null, loopOn: true, loopCount: 0,
+    speed: 1, countdown: 0, limit: 0, mirror: false,
+    cues: [], peaks: null,
+    editingId: null, pendingDeleteId: null,
+    bigText: false, priming: false, justRestored: null
+  };
+
+  /* ---------------- small helpers ---------------- */
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function round1(v) { return Math.round(v * 10) / 10; }
+  function fmt(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var total = Math.floor(sec + 1e-6);
+    var m = Math.floor(total / 60), s = total % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function fmt1(sec) {
+    if (!isFinite(sec) || sec < 0) sec = 0;
+    var v = Math.round(sec * 10) / 10;
+    var m = Math.floor(v / 60), s = v - m * 60;
+    return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+  }
+  function mk(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var textCache = {};
+  function setText(el, s) {
+    if (!el) return;
+    var key = el.id || el;
+    if (textCache[key] !== s) { textCache[key] = s; el.textContent = s; }
+  }
+  function newId() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  /* ---------------- storage ---------------- */
+  function lsGet(k) { try { var v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  function hash32(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  function keyOfFile(f) { return 'f' + hash32(f.name + '|' + f.size); }
+  function cueKey(fk, id) { return NS + 'f:' + fk + ':c:' + id; }
+  function setKey(fk) { return NS + 'f:' + fk + ':set'; }
+  function metaKey(fk) { return NS + 'f:' + fk + ':meta'; }
+
+  function loadCues(fk) {
+    var prefix = NS + 'f:' + fk + ':c:';
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k.indexOf(prefix) !== 0) continue;
+        var c = lsGet(k);
+        if (c && typeof c.id === 'string' && typeof c.a === 'number' && typeof c.text === 'string') {
+          out.push({ id: c.id, a: c.a, b: typeof c.b === 'number' ? c.b : null, text: c.text, sub: typeof c.sub === 'string' ? c.sub : '' });
+        }
+      }
+    } catch (e) {}
+    out.sort(function (x, y) { return x.a - y.a || ((x.b == null ? 1e9 : x.b) - (y.b == null ? 1e9 : y.b)); });
+    return out;
+  }
+
+  function saveCue(c) {
+    lsSet(cueKey(S.fileKey, c.id), { id: c.id, a: round1(c.a), b: c.b == null ? null : round1(c.b), text: c.text, sub: c.sub || '', updated: Date.now() });
+    saveFileMeta();
+  }
+  function saveFileMeta() {
+    if (!S.fileKey || S.fileKey === SAMPLE_KEY) return;
+    lsSet(metaKey(S.fileKey), { name: S.fileName, size: S.fileSize || 0, duration: round1(S.duration), updated: Date.now() });
+  }
+  function loadSettingsFor(fk) {
+    var st = lsGet(setKey(fk));
+    S.a = null; S.b = null;
+    if (st && typeof st === 'object') {
+      S.speed = SPEEDS.indexOf(Number(st.speed)) >= 0 ? Number(st.speed) : 1;
+      S.countdown = COUNTDOWNS.indexOf(Number(st.countdown)) >= 0 ? Number(st.countdown) : 0;
+      S.limit = LIMITS.indexOf(Number(st.limit)) >= 0 ? Number(st.limit) : 0;
+      S.mirror = !!st.mirror;
+      S.loopOn = st.loopOn !== false;
+      if (typeof st.a === 'number' && isFinite(st.a)) S.a = st.a;
+      if (typeof st.b === 'number' && isFinite(st.b)) S.b = st.b;
+    } else {
+      S.speed = 1; S.countdown = 0; S.limit = 0; S.mirror = false; S.loopOn = true;
+    }
+    S.loopCount = 0;
+  }
+  function saveSettings() {
+    if (!S.fileKey) return;
+    lsSet(setKey(S.fileKey), {
+      speed: S.speed, countdown: S.countdown, limit: S.limit, mirror: S.mirror, loopOn: S.loopOn,
+      a: S.a == null ? null : round1(S.a), b: S.b == null ? null : round1(S.b)
+    });
+  }
+  function sanitizeAB() {
+    var dur = S.duration || 0;
+    if (!(dur > 0)) return;
+    if (S.a != null && !(isFinite(S.a) && S.a >= 0 && S.a < dur)) S.a = null;
+    if (S.b != null && !(isFinite(S.b) && S.b > 0 && S.b <= dur + 0.05)) S.b = null;
+    if (S.a != null) S.a = round1(clamp(S.a, 0, dur));
+    if (S.b != null) S.b = round1(clamp(S.b, 0, dur));
+    if (S.a != null && S.b != null && S.b <= S.a + 0.05) S.b = null;
+  }
+
+  /* 마지막 재생 위치 (파일별로 localStorage에 숫자로 저장) */
+  function posKey(fk) { return NS + 'f:' + fk + ':pos'; }
+  function readPos(fk) {
+    var v = lsGet(posKey(fk));
+    return (typeof v === 'number' && isFinite(v) && v > 0) ? v : 0;
+  }
+  var lastPosSavedAt = 0, lastPosVal = -1;
+  function savePos(force) {
+    if (!S.loaded || !S.fileKey || S.kind === 'sample' || !(S.duration > 0)) return;
+    var t = round1(clamp(S.t, 0, S.duration));
+    var now = Date.now();
+    if (!force) {
+      if (now - lastPosSavedAt < 1000) return;
+      if (Math.abs(t - lastPosVal) < 0.3) return;
+    }
+    if (t === lastPosVal && !force) return;
+    lastPosSavedAt = now; lastPosVal = t;
+    lsSet(posKey(S.fileKey), t);
+  }
+
+  /* ---------------- 마지막 파일 저장 (IndexedDB) ---------------- */
+  function idbOpen() {
+    return new Promise(function (resolve, reject) {
+      try {
+        if (!window.indexedDB) { reject(new Error('IndexedDB 없음')); return; }
+        var req = indexedDB.open(MEDIA_DB, 1);
+        req.onupgradeneeded = function () {
+          try {
+            var db = req.result;
+            if (!db.objectStoreNames.contains(MEDIA_STORE)) db.createObjectStore(MEDIA_STORE, { keyPath: 'key' });
+          } catch (e) {}
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error('IndexedDB 열기 실패')); };
+        req.onblocked = function () { reject(new Error('IndexedDB 차단됨')); };
+      } catch (e) { reject(e); }
+    });
+  }
+  function idbPut(rec) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction(MEDIA_STORE, 'readwrite');
+          tx.oncomplete = function () { try { db.close(); } catch (e) {} resolve(true); };
+          tx.onerror = function () { try { db.close(); } catch (e) {} reject(tx.error || new Error('저장 실패')); };
+          tx.onabort = function () { try { db.close(); } catch (e) {} reject(tx.error || new Error('저장 중단')); };
+          tx.objectStore(MEDIA_STORE).put(rec);
+        } catch (e) { try { db.close(); } catch (e2) {} reject(e); }
+      });
+    });
+  }
+  function idbGet(key) {
+    return idbOpen().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        try {
+          var tx = db.transaction(MEDIA_STORE, 'readonly');
+          var req = tx.objectStore(MEDIA_STORE).get(key);
+          req.onsuccess = function () { try { db.close(); } catch (e) {} resolve(req.result || null); };
+          req.onerror = function () { try { db.close(); } catch (e) {} reject(req.error || new Error('읽기 실패')); };
+        } catch (e) { try { db.close(); } catch (e2) {} reject(e); }
+      });
+    });
+  }
+
+  function setKeepLine(text, warn) {
+    if (!keepLine) return;
+    if (!text) { keepLine.hidden = true; keepLine.textContent = ''; keepLine.classList.remove('warn'); return; }
+    keepLine.hidden = false;
+    keepLine.classList.toggle('warn', !!warn);
+    if (keepLine.textContent !== text) keepLine.textContent = text;
+  }
+  function kindWord() { return S.kind === 'video' ? '영상' : '음원'; }
+  function storedText() { return '이 기기에 저장됨 · ' + kindWord() + ' · ' + S.fileName + ' — 다음에 열면 이어서 열려요'; }
+
+  var persistToken = 0;
+  function persistMedia() {
+    if (!S.file || !S.fileKey || S.kind === 'sample') return;
+    if (S.justRestored === S.fileKey) {
+      S.justRestored = null;
+      setKeepLine(storedText(), false);
+      return;
+    }
+    var token = ++persistToken;
+    var file = S.file, fk = S.fileKey;
+    var type = file.type || (S.kind === 'video' ? 'video/mp4' : 'audio/mpeg');
+    var rec = { key: MEDIA_REC, fileKey: fk, name: S.fileName, size: S.fileSize || file.size || 0, type: type, kind: S.kind, savedAt: Date.now(), blob: file };
+    lsSet(LAST_KEY, { kind: 'file', fileKey: fk, name: S.fileName, size: rec.size, type: type, savedAt: rec.savedAt });
+    setKeepLine('이 기기에 저장하는 중… ' + S.fileName, false);
+    idbPut(rec).then(function () {
+      if (token !== persistToken) return;
+      setKeepLine(storedText(), false);
+    })['catch'](function () {
+      if (token !== persistToken) return;
+      setKeepLine('이 ' + kindWord() + '은 기기에 저장하지 못했어요(저장 공간 부족 등). 다음에 열려면 파일을 다시 골라 주세요.', true);
+    });
+  }
+
+  function restoreLastSession() {
+    var last = lsGet(LAST_KEY);
+    if (!last || last.kind !== 'file' || !last.fileKey) return;
+    setKeepLine('이 기기에 저장된 파일을 불러오는 중…', false);
+    idbGet(MEDIA_REC).then(function (rec) {
+      if (!rec || !rec.blob || rec.fileKey !== last.fileKey) { setKeepLine('', false); return; }
+      if (S.kind !== 'none') return;
+      var file = null;
+      try {
+        file = new File([rec.blob], rec.name || last.name || '연습 파일', { type: rec.type || rec.blob.type || '', lastModified: rec.savedAt || Date.now() });
+      } catch (e) {
+        try {
+          file = rec.blob;
+          if (!file.name) Object.defineProperty(file, 'name', { value: rec.name || last.name || '연습 파일' });
+        } catch (e2) { file = null; }
+      }
+      if (!file) { setKeepLine('', false); return; }
+      S.justRestored = rec.fileKey;
+      openFile(file);
+    })['catch'](function () { setKeepLine('', false); });
+  }
+
+  function clearSampleCues() {
+    var prefix = NS + 'f:' + SAMPLE_KEY + ':c:';
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(prefix) === 0) keys.push(k);
+      }
+    } catch (e) {}
+    for (var j = 0; j < keys.length; j++) lsDel(keys[j]);
+  }
+  function seedSample() {
+    for (var i = 0; i < SAMPLE_CUES.length; i++) {
+      var row = SAMPLE_CUES[i];
+      var id = 's' + (i + 1 < 10 ? '0' : '') + (i + 1);
+      lsSet(cueKey(SAMPLE_KEY, id), { id: id, a: row[0], b: row[1], text: row[2], sub: row[3], updated: Date.now() });
+    }
+  }
+
+  /* ---------------- file type ---------------- */
+  function isAudioVideoFile(f) {
+    var t = (f.type || '').toLowerCase();
+    if (t.indexOf('audio/') === 0 || t.indexOf('video/') === 0) return true;
+    return AUDIO_EXT.test(f.name || '') || VIDEO_EXT.test(f.name || '');
+  }
+  function kindOf(f) {
+    var t = (f.type || '').toLowerCase();
+    if (t.indexOf('video/') === 0) return 'video';
+    if (t.indexOf('audio/') === 0) return 'audio';
+    return VIDEO_EXT.test(f.name || '') ? 'video' : 'audio';
+  }
+
+  /* ---------------- open file ---------------- */
+  function disposeMedia() {
+    if (S.mediaEl) {
+      try { S.mediaEl.pause(); } catch (e) {}
+      try { S.mediaEl.removeAttribute('src'); S.mediaEl.load(); } catch (e) {}
+      try { S.mediaEl.remove(); } catch (e) {}
+      S.mediaEl = null;
+    }
+    if (S.mediaUrl) { try { URL.revokeObjectURL(S.mediaUrl); } catch (e) {} S.mediaUrl = null; }
+    S.file = null;
+    S.peaks = null;
+  }
+
+  function showFileMeta(text, isErr) {
+    fileMeta.textContent = text;
+    fileMeta.classList.toggle('err', !!isErr);
+  }
+
+  function openFile(file) {
+    if (!file) return;
+    if (!isAudioVideoFile(file)) {
+      showFileMeta('음원·영상 파일만 열 수 있어요. (MP3 · M4A · WAV · MP4 · MOV)', true);
+      return;
+    }
+    savePos(true);
+    cancelCountdown();
+    stopTick();
+    S.playing = false;
+    disposeMedia();
+
+    S.kind = kindOf(file);
+    S.loaded = false;
+    S.file = file;
+    S.fileKey = keyOfFile(file);
+    S.fileName = file.name || '이름 없는 파일';
+    S.fileSize = file.size || 0;
+    S.duration = 0; S.t = 0; S.a = null; S.b = null; S.peaks = null;
+    S.editingId = null; S.pendingDeleteId = null;
+    S.cues = loadCues(S.fileKey);
+    loadSettingsFor(S.fileKey);
+
+    var url;
+    try { url = URL.createObjectURL(file); } catch (e) { showFileMeta('파일을 열지 못했어요. 다시 시도해 주세요.', true); renderAll(); return; }
+    S.mediaUrl = url;
+
+    var media = document.createElement(S.kind === 'video' ? 'video' : 'audio');
+    if (S.kind === 'video') { media.setAttribute('playsinline', ''); media.playsInline = true; }
+    media.preload = 'metadata';
+    media.src = url;
+    S.mediaEl = media;
+
+    media.addEventListener('loadedmetadata', function () { onMediaLoaded(media); });
+    media.addEventListener('durationchange', function () {
+      if (S.mediaEl !== media) return;
+      if (isFinite(media.duration) && media.duration > 0 && Math.abs(media.duration - S.duration) > 0.01) { S.duration = media.duration; updateTimeUI(); }
+    });
+    media.addEventListener('play', function () { if (S.mediaEl !== media || S.priming) return; S.playing = true; ensureTick(); updatePlayUI(); updateBanner(); });
+    media.addEventListener('pause', function () { if (S.mediaEl !== media) return; S.playing = false; savePos(true); updatePlayUI(); updateBanner(); });
+    media.addEventListener('ended', function () { if (S.mediaEl !== media) return; S.playing = false; savePos(true); updatePlayUI(); updateBanner(); });
+    media.addEventListener('seeked', function () { if (S.mediaEl !== media) return; S.t = media.currentTime; savePos(false); updateTimeUI(); updateBanner(); drawWave(); });
+    media.addEventListener('error', function () { if (S.mediaEl !== media) return; onMediaError(); });
+
+    stageVisual.appendChild(media);
+    showFileMeta('여는 중… ' + S.fileName, false);
+    renderAll();
+  }
+
+  function onMediaLoaded(media) {
+    if (S.mediaEl !== media) return;
+    var d = media.duration;
+    if (!isFinite(d) || d <= 0) { onMediaError('길이를 읽지 못했어요. 다른 형식으로 다시 시도해 주세요.'); return; }
+    S.duration = d;
+    S.loaded = true;
+    S.t = 0;
+    sanitizeAB();
+    applySpeedToEl();
+    applyMirrorToEl();
+    var resumed = 0;
+    if (S.kind !== 'sample') {
+      var pos = readPos(S.fileKey);
+      if (pos > 0.2 && pos < d - 0.5) {
+        resumed = round1(pos);
+        seekRaw(resumed);
+      }
+    }
+    lastPosVal = S.t; lastPosSavedAt = 0;
+    renderAll();
+    if (S.kind === 'audio' && S.file) buildWave(S.file, S.fileKey);
+    showFileMeta((S.kind === 'video' ? '영상' : '음원') + ' · ' + S.fileName + ' · ' + fmt(S.duration) + (resumed ? ' · 마지막에 보던 ' + fmt(resumed) + '부터 이어서' : ''), false);
+    persistMedia();
+  }
+
+  function onMediaError(msg) {
+    S.loaded = false;
+    S.playing = false;
+    showFileMeta(msg || '이 파일을 재생하지 못했어요. MP3 · M4A · WAV · MP4 · MOV 형식으로 다시 시도해 주세요.', true);
+    renderAll();
+  }
+
+  /* ---------------- sample timeline ---------------- */
+  function enterSample(reset) {
+    savePos(true);
+    cancelCountdown();
+    stopTick();
+    S.playing = false;
+    disposeMedia();
+    S.kind = 'sample'; S.loaded = true;
+    S.fileKey = SAMPLE_KEY; S.fileName = '‘신명’ 6막 샘플 타임라인'; S.fileSize = 0; S.file = null;
+    S.duration = SAMPLE_DURATION; S.t = 0;
+    S.a = null; S.b = null; S.peaks = null;
+    S.editingId = null; S.pendingDeleteId = null;
+    if (reset) clearSampleCues();
+    S.cues = loadCues(SAMPLE_KEY);
+    if (!S.cues.length) { seedSample(); S.cues = loadCues(SAMPLE_KEY); }
+    loadSettingsFor(SAMPLE_KEY);
+    sanitizeAB();
+    lsSet(LAST_KEY, { kind: 'sample', savedAt: Date.now() });
+    persistToken += 1;
+    setKeepLine('', false);
+    renderAll();
+    showFileMeta('샘플 타임라인 · 실제 소리 없이 3:24의 흐름만 미리 봅니다. 실제 연습은 위에서 음원 파일을 열어 주세요.', false);
+  }
+  function resetSampleCues() {
+    clearSampleCues();
+    seedSample();
+    S.cues = loadCues(SAMPLE_KEY);
+    S.editingId = null; S.pendingDeleteId = null;
+    lastBannerCueKey = '__reset__';
+    renderAll();
+  }
+
+  /* ---------------- waveform ---------------- */
+  function readBuf(file) {
+    if (file.arrayBuffer) return file.arrayBuffer();
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(fr.result); };
+      fr.onerror = function () { rej(fr.error); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+  function computePeaks(buffer, bars) {
+    var ch;
+    try { ch = buffer.getChannelData(0); } catch (e) { return null; }
+    if (!ch || !ch.length) return null;
+    var step = Math.max(1, Math.floor(ch.length / bars));
+    var peaks = new Float32Array(bars);
+    var max = 0;
+    for (var i = 0; i < bars; i++) {
+      var start = i * step, end = Math.min(ch.length, start + step);
+      var peak = 0;
+      for (var j = start; j < end; j += 8) { var v = Math.abs(ch[j]); if (v > peak) peak = v; }
+      peaks[i] = peak;
+      if (peak > max) max = peak;
+    }
+    if (max <= 0) return null;
+    for (var k = 0; k < bars; k++) peaks[k] = Math.min(1, peaks[k] / max);
+    return peaks;
+  }
+  function buildWave(file, key) {
+    S.peaks = null;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || !file || file.size > 60 * 1024 * 1024) return;
+      readBuf(file).then(function (buf) {
+        if (S.fileKey !== key) return null;
+        var ctx = new AC();
+        return new Promise(function (resolve, reject) {
+          var ret = ctx.decodeAudioData(buf.slice(0), resolve, reject);
+          if (ret && typeof ret.then === 'function') ret.then(resolve, reject);
+        }).then(function (ab) {
+          try { if (ctx.close) ctx.close(); } catch (e) {}
+          return ab;
+        }, function (err) { try { if (ctx.close) ctx.close(); } catch (e) {} throw err; });
+      }).then(function (ab) {
+        if (!ab || S.fileKey !== key) return;
+        var peaks = computePeaks(ab, 120);
+        if (peaks) { S.peaks = peaks; drawWave(); }
+      }).catch(function () { /* 파형을 못 그리면 기본 움직임으로 보여 줍니다 */ });
+    } catch (e) {}
+  }
+  function drawWave() {
+    if (!waveCanvas || waveCanvas.hidden) return;
+    var w = waveCanvas.clientWidth, h = waveCanvas.clientHeight;
+    if (!w || !h) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (waveCanvas.width !== pw || waveCanvas.height !== ph) { waveCanvas.width = pw; waveCanvas.height = ph; }
+    var ctx = waveCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var peaks = S.peaks;
+    var n = peaks ? peaks.length : 72;
+    var gap = n > 90 ? 1.5 : 2.5;
+    var bw = Math.max(1, (w - gap * (n - 1)) / n);
+    var mid = h / 2;
+    var maxH = h * 0.74;
+    var prog = S.duration > 0 ? clamp(S.t / S.duration, 0, 1) : 0;
+
+    for (var i = 0; i < n; i++) {
+      var v;
+      if (peaks) v = peaks[i];
+      else v = 0.2 + 0.5 * Math.abs(Math.sin(i * 0.43 + 0.7 + (S.playing ? Math.sin(S.t * 2 + i * 0.35) * 0.35 : 0)));
+      if (v < 0.04) v = 0.04;
+      var bh = Math.max(2, v * maxH);
+      var x = i * (bw + gap);
+      ctx.fillStyle = (i + 0.5) / n <= prog ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.32)';
+      ctx.fillRect(x, mid - bh / 2, bw, bh);
+    }
+    var px = Math.round(prog * (w - 2)) + 1;
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
+    ctx.fillRect(px - 1, 4, 2, h - 8);
+  }
+  var resizeT = 0;
+  window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(drawWave, 120); });
+
+  /* ---------------- playback ---------------- */
+  var rafId = 0, lastTs = 0;
+  function ensureTick() { if (!rafId) { lastTs = performance.now(); rafId = requestAnimationFrame(tick); } }
+  function stopTick() { if (rafId) { try { cancelAnimationFrame(rafId); } catch (e) {} rafId = 0; } }
+
+  function tick(ts) {
+    rafId = 0;
+    if (!S.playing || S.priming) return;
+    if (S.kind === 'sample') {
+      var dt = (ts - lastTs) / 1000;
+      if (!(dt > 0) || dt > 0.25) dt = 0.016;
+      lastTs = ts;
+      S.t += dt * S.speed;
+      boundaryCheck();
+    } else if (S.mediaEl) {
+      S.t = S.mediaEl.currentTime;
+      boundaryCheck();
+    }
+    updateTimeUI();
+    updateBanner();
+    drawWave();
+    savePos(false);
+    if (S.playing) rafId = requestAnimationFrame(tick);
+  }
+
+  function seekRaw(t) {
+    t = clamp(t, 0, S.duration || 0);
+    S.t = t;
+    if (S.mediaEl) { try { S.mediaEl.currentTime = t; } catch (e) {} }
+  }
+  function seekTo(t) {
+    if (!S.loaded) return;
+    seekRaw(t);
+    savePos(false);
+    updateTimeUI(); updateBanner(); drawWave();
+  }
+
+  function boundaryCheck() {
+    var dur = S.duration;
+    if (!(dur > 0)) return;
+    var end = S.b != null ? Math.min(S.b, dur) : dur;
+    var start = S.a != null ? Math.min(S.a, end - 0.05) : 0;
+    if (start < 0) start = 0;
+    var eps = S.kind === 'sample' ? 0 : 0.02;
+    if (S.t >= end - eps) {
+      if (S.loopOn && end - start > 0.08) {
+        S.loopCount += 1;
+        seekRaw(start);
+      } else {
+        S.playing = false;
+        if (S.mediaEl) { try { S.mediaEl.currentTime = end; } catch (e) {} try { S.mediaEl.pause(); } catch (e) {} }
+        S.t = end;
+        savePos(true);
+      }
+      renderLoopUI();
+      updatePlayUI();
+      updateTimeUI();
+      updateBanner();
+    }
+  }
+
+  function applySpeedToEl() {
+    var el = S.mediaEl;
+    if (!el) return;
+    try {
+      el.defaultPlaybackRate = S.speed;
+      el.playbackRate = S.speed;
+      el.preservesPitch = true;
+      el.mozPreservesPitch = true;
+      el.webkitPreservesPitch = true;
+    } catch (e) {}
+  }
+  function applyMirrorToEl() {
+    if (S.mediaEl && S.kind === 'video') S.mediaEl.classList.toggle('mirror', !!S.mirror);
+  }
+
+  var cdState = { active: false, timer: null, n: 0 };
+  function cancelCountdown() {
+    if (!cdState.active) return;
+    clearTimeout(cdState.timer);
+    cdState.timer = null; cdState.active = false;
+    countdownEl.hidden = true;
+    updatePlayUI();
+  }
+  function showCdNum(n) {
+    cdNum.textContent = String(n);
+    if (cdNum.animate) {
+      try { cdNum.animate([{ transform: 'scale(1.3)', opacity: 0.35 }, { transform: 'scale(1)', opacity: 1 }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
+    }
+  }
+  function startCountdown(n, done) {
+    cancelCountdown();
+    cdState.active = true; cdState.n = n;
+    countdownEl.hidden = false;
+    cdCap.textContent = '자세 잡기 · 탭하면 취소';
+    showCdNum(n);
+    updatePlayUI();
+    var step = function () {
+      if (!cdState.active) return;
+      cdState.n -= 1;
+      if (cdState.n <= 0) {
+        cdState.active = false; cdState.timer = null;
+        countdownEl.hidden = true;
+        done();
+      } else {
+        showCdNum(cdState.n);
+        cdState.timer = setTimeout(step, 1000);
+      }
+    };
+    cdState.timer = setTimeout(step, 1000);
+  }
+
+  /* 카운트다운 뒤 재생 시작은 탭 순간에서 시간이 떨어져 있어, iOS에서 첫 재생이 막히지 않도록
+     카운트다운이 있는 경우에만 무음으로 한 번 열어 두었다가 바로 멈춥니다. */
+  function primeMediaForCountdown() {
+    var el = S.mediaEl;
+    if (!el || S.priming) return;
+    var pos = S.t;
+    var wasMuted = false;
+    try { wasMuted = el.muted; el.muted = true; } catch (e) {}
+    S.priming = true;
+    var release = function () {
+      if (!S.priming) return;
+      try { el.pause(); } catch (e) {}
+      try { el.muted = wasMuted; } catch (e) {}
+      try { el.currentTime = pos; } catch (e) {}
+      S.t = pos;
+      S.priming = false;
+    };
+    try {
+      var p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(release, function () { if (!S.priming) return; S.priming = false; try { el.muted = wasMuted; } catch (e) {} });
+      } else {
+        release();
+      }
+    } catch (e) { S.priming = false; try { el.muted = wasMuted; } catch (err) {} }
+    setTimeout(release, 600);
+  }
+
+  function requestStart() {
+    if (!S.loaded) return;
+    var dur = S.duration;
+    var end = S.b != null ? Math.min(S.b, dur) : dur;
+    if (S.t >= end - 0.05 || S.t >= dur - 0.01) seekRaw(S.a != null ? S.a : 0);
+    if (S.countdown > 0) {
+      if (S.kind !== 'sample' && S.mediaEl) primeMediaForCountdown();
+      startCountdown(S.countdown, startPlayback);
+    } else startPlayback();
+  }
+
+  function startPlayback() {
+    if (!S.loaded) return;
+    if (S.kind === 'sample') {
+      S.playing = true;
+      lastTs = performance.now();
+      ensureTick();
+    } else if (S.mediaEl) {
+      applySpeedToEl();
+      applyMirrorToEl();
+      var p = S.mediaEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+          S.playing = false;
+          updatePlayUI();
+          showFileMeta('재생을 시작하지 못했어요. 화면을 한 번 누른 뒤 다시 재생을 눌러 주세요.', true);
+        });
+      }
+    }
+    updatePlayUI();
+    updateBanner();
+  }
+
+  function stopPlayback() {
+    cancelCountdown();
+    S.playing = false;
+    if (S.mediaEl) { try { S.mediaEl.pause(); } catch (e) {} }
+    updatePlayUI();
+    updateBanner();
+  }
+
+  /* ---------------- rendering ---------------- */
+  function setText2(el, s) { if (el && el.textContent !== s) el.textContent = s; }
+
+  function updatePlayUI() {
+    var icon = '#glyph-play', label = '재생', st = '대기';
+    if (cdState.active) { icon = '#glyph-x'; label = '취소'; st = '카운트다운'; }
+    else if (S.playing) { icon = '#glyph-pause'; label = '일시정지'; st = '재생 중'; }
+    else if (S.loaded && S.t > 0.01 && S.t < S.duration - 0.01) st = '일시정지';
+
+    if (playUse.getAttribute('href') !== icon) playUse.setAttribute('href', icon);
+    setText2(playLabel, label);
+    playBtn.setAttribute('aria-label', cdState.active ? '카운트다운 취소' : label);
+    liveDot.className = 'dot' + (S.playing ? ' live' : '');
+    setText2(bannerState, '· ' + st);
+    if (titleStateCache !== st) { titleStateCache = st; bannerState.textContent = '· ' + st; }
+  }
+  var titleStateCache = '';
+
+  function toggleMark(mark, val, dur) {
+    if (val == null || !(dur > 0)) { mark.hidden = true; return; }
+    var p = clamp(val / dur, 0, 1);
+    mark.hidden = false;
+    mark.style.left = (p * 100).toFixed(2) + '%';
+    mark.classList.toggle('edge-l', p < 0.045);
+    mark.classList.toggle('edge-r', p > 0.955);
+  }
+
+  function updateLimitUI() {
+    var dur = S.duration || 0;
+    var lim = S.limit;
+    var over = false, tagText = '', showMark = false;
+    if (lim > 0 && dur > 0) {
+      if (lim >= dur) {
+        tagText = '제한 ' + fmt(lim) + ' · 이 파일은 ' + fmt(dur) + '라 걸리지 않아요';
+      } else {
+        showMark = true;
+        if (S.t > lim) { over = true; tagText = '제한 ' + fmt(lim) + ' 초과 +' + fmt(S.t - lim); }
+        else tagText = '제한 ' + fmt(lim);
+      }
+    }
+    limitTag.hidden = !tagText;
+    if (limitTag.textContent !== tagText) limitTag.textContent = tagText;
+    limitTag.className = 'limit-tag' + (over ? ' over' : '');
+    markLim.hidden = !showMark;
+    if (showMark) {
+      var p = clamp(lim / dur, 0, 1);
+      markLim.style.left = (p * 100).toFixed(2) + '%';
+      markLim.classList.toggle('edge-l', p < 0.05);
+      markLim.classList.toggle('edge-r', p > 0.95);
+      setText(markLimTxt, fmt(lim));
+    }
+    stageCard.classList.toggle('over', over);
+  }
+
+  function updateTimeUI() {
+    var dur = S.duration || 0;
+    setText(timeNow, fmt1(S.loaded ? S.t : 0));
+    setText(timeTotal, '/ ' + fmt(dur));
+    var p = dur > 0 ? clamp(S.t / dur, 0, 1) : 0;
+    var pct = (p * 100).toFixed(2) + '%';
+    pfill.style.width = pct;
+    pthumb.style.left = pct;
+    if (S.loaded) progress.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    toggleMark(markA, S.a, dur);
+    toggleMark(markB, S.b, dur);
+    updateLimitUI();
+    setText(aTime, S.a != null ? fmt1(S.a) : '—');
+    setText(bTime, S.b != null ? fmt1(S.b) : '—');
+    var lenStr = '';
+    if (S.a != null && S.b != null && S.b > S.a) lenStr = '구간 ' + (Math.round((S.b - S.a) * 10) / 10) + '초';
+    setText(abLen, lenStr);
+  }
+
+  var lastBannerCueKey = '__init__', lastBannerTimeStr = '', lastNextStr = '', lastLoopStr = '', lastActiveRowId = '__init__';
+
+  function currentActiveCue() {
+    if (!S.loaded) return null;
+    var active = null;
+    for (var i = 0; i < S.cues.length; i++) {
+      var c = S.cues[i];
+      var end = c.b != null ? c.b : c.a + POINT_WINDOW;
+      if (S.t + 0.0005 >= c.a && S.t < end) active = c;
+    }
+    return active;
+  }
+  function highlightActiveCue(id) {
+    if (id === lastActiveRowId) return;
+    lastActiveRowId = id;
+    var items = cueList.querySelectorAll('.cue-item');
+    for (var i = 0; i < items.length; i++) items[i].classList.toggle('active', items[i].getAttribute('data-id') === id);
+  }
+  function updateBanner() {
+    var t = S.t;
+    var active = currentActiveCue();
+    var key = active ? active.id + '|' + active.text + '|' + (active.sub || '') : (S.loaded ? (S.cues.length ? 'none' : 'empty') : 'idle');
+    if (key !== lastBannerCueKey) {
+      lastBannerCueKey = key;
+      var text;
+      if (active) text = active.text;
+      else if (!S.loaded) text = '큐시트 메모가 여기에 크게 표시됩니다';
+      else if (!S.cues.length) text = '아직 큐시트 메모가 없어요';
+      else text = '메모 없는 구간';
+      bannerText.textContent = text;
+      bannerCard.classList.toggle('is-empty', !active);
+      bannerSub.textContent = active && active.sub ? active.sub : '';
+      bannerSub.hidden = !(active && active.sub);
+      highlightActiveCue(active ? active.id : null);
+    }
+    var next = null;
+    if (S.loaded) {
+      for (var i = 0; i < S.cues.length; i++) {
+        var c = S.cues[i];
+        if (c !== active && c.a > t + 0.05) { next = c; break; }
+      }
+    }
+    var nextStr = next ? ('다음 · ' + fmt(next.a) + '  ' + next.text) : '';
+    if (nextStr !== lastNextStr) { lastNextStr = nextStr; bannerNext.textContent = nextStr; bannerNext.hidden = !nextStr; }
+
+    var timeStr = fmt(S.loaded ? t : 0);
+    if (timeStr !== lastBannerTimeStr) { lastBannerTimeStr = timeStr; bannerTime.textContent = timeStr; }
+
+    var loopStr = (S.loopOn && S.loopCount > 0) ? ('· 반복 ' + S.loopCount + '회째') : '';
+    if (loopStr !== lastLoopStr) { lastLoopStr = loopStr; bannerLoop.textContent = loopStr; }
+  }
+
+  function updateScopeHint() {
+    var s;
+    if (!S.loaded) s = '음원·영상을 열거나 샘플 큐시트를 불러오면 메모를 추가할 수 있어요.';
+    else if (S.a != null && S.b != null) s = '지금 A–B 구간(' + fmt(S.a) + '–' + fmt(S.b) + ')에 추가됩니다.';
+    else s = 'A–B가 없어 현재 시점에 3초 메모로 추가됩니다.';
+    scopeHint.classList.remove('err');
+    setText(scopeHint, s);
+  }
+
+  function renderStage() {
+    stageEmpty.hidden = !!S.loaded;
+    var showWave = S.loaded && (S.kind === 'audio' || S.kind === 'sample');
+    waveCanvas.hidden = !showWave;
+    stageVisual.classList.toggle('has-media', !!S.loaded);
+    stageVisual.classList.toggle('has-video', S.loaded && S.kind === 'video');
+    kindBadge.hidden = !S.loaded;
+    if (S.loaded) kindBadge.textContent = S.kind === 'sample' ? '샘플 타임라인 · 소리 없음' : (S.kind === 'video' ? '영상' : '음원');
+    mirrorBtn.hidden = !(S.loaded && S.kind === 'video');
+    mirrorBtn.setAttribute('aria-pressed', S.mirror ? 'true' : 'false');
+    mirrorBtn.classList.toggle('on', !!S.mirror);
+    applyMirrorToEl();
+  }
+
+  function renderChips() {
+    var i, els;
+    els = document.querySelectorAll('#speedChips .chip');
+    for (i = 0; i < els.length; i++) { els[i].setAttribute('aria-pressed', Number(els[i].getAttribute('data-speed')) === S.speed ? 'true' : 'false'); els[i].disabled = !S.loaded; }
+    els = document.querySelectorAll('#countChips .chip');
+    for (i = 0; i < els.length; i++) { els[i].setAttribute('aria-pressed', Number(els[i].getAttribute('data-count')) === S.countdown ? 'true' : 'false'); els[i].disabled = !S.loaded; }
+    els = document.querySelectorAll('#limitChips .chip');
+    for (i = 0; i < els.length; i++) { els[i].setAttribute('aria-pressed', Number(els[i].getAttribute('data-limit')) === S.limit ? 'true' : 'false'); els[i].disabled = !S.loaded; }
+  }
+
+  function renderLoopUI() {
+    loopSwitch.setAttribute('aria-checked', S.loopOn ? 'true' : 'false');
+    loopCount.textContent = '반복 ' + S.loopCount + '회';
+    loopCount.setAttribute('aria-label', '반복 횟수 ' + S.loopCount + '회, 누르면 초기화');
+    loopSwitch.disabled = !S.loaded;
+    loopCount.disabled = !S.loaded;
+  }
+
+  function syncDisabled() {
+    var off = !S.loaded;
+    var els = [playBtn, back5, fwd5, setA, setB, clearAB, cueInput, addBtn];
+    for (var i = 0; i < els.length; i++) if (els[i]) els[i].disabled = off;
+    for (var j = 0; j < nudgeBtns.length; j++) nudgeBtns[j].disabled = off;
+    progress.setAttribute('aria-disabled', off ? 'true' : 'false');
+    progress.tabIndex = off ? -1 : 0;
+  }
+
+  function syncFeet() {
+    sampleFoot.hidden = S.kind !== 'sample';
+    fillFoot.hidden = !(S.loaded && S.kind !== 'sample' && S.cues.length === 0 && S.fileName.indexOf('신명') >= 0);
+  }
+
+  function updateSavedLine() {
+    var map = {};
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (k.indexOf(NS + 'f:') !== 0) continue;
+        var rest = k.slice((NS + 'f:').length);
+        var p1 = rest.indexOf(':');
+        if (p1 < 0) continue;
+        var fk = rest.slice(0, p1);
+        var tail = rest.slice(p1 + 1);
+        if (tail.indexOf('c:') === 0) map[fk] = (map[fk] || 0) + 1;
+      }
+    } catch (e) {}
+    var parts = [];
+    for (var fk2 in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, fk2) || map[fk2] <= 0) continue;
+      var nm;
+      if (fk2 === SAMPLE_KEY) nm = '‘신명’ 샘플';
+      else { var m = lsGet(metaKey(fk2)); nm = m && m.name ? m.name : '이름 없는 파일'; }
+      if (nm.length > 22) nm = nm.slice(0, 21) + '…';
+      parts.push(nm + ' ' + map[fk2] + '개');
+    }
+    savedLine.hidden = parts.length === 0;
+    savedLine.textContent = parts.length ? ('이 기기에 저장된 큐시트 · ' + parts.join(' · ')) : '';
+  }
+
+  /* ---- cue list ---- */
+  function sortCues() {
+    S.cues.sort(function (x, y) { return x.a - y.a || ((x.b == null ? 1e9 : x.b) - (y.b == null ? 1e9 : y.b)); });
+  }
+
+  function renderCues() {
+    sortCues();
+    cueList.textContent = '';
+    cueCount.textContent = S.cues.length + '개';
+    cueEmpty.hidden = !(S.loaded && S.cues.length === 0);
+
+    for (var i = 0; i < S.cues.length; i++) {
+      (function (c) {
+        var row = mk('div', 'cue-item');
+        row.setAttribute('data-id', c.id);
+
+        if (S.pendingDeleteId === c.id) {
+          var conf = mk('div', 'cue-confirm');
+          conf.appendChild(mk('span', 'cue-confirm-text', '이 메모를 지울까요?'));
+          var yes = mk('button', 'btn danger', '지우기'); yes.type = 'button';
+          yes.addEventListener('click', function () { deleteCue(c.id); });
+          var no = mk('button', 'btn', '취소'); no.type = 'button';
+          no.addEventListener('click', function () { S.pendingDeleteId = null; renderCues(); });
+          conf.appendChild(yes); conf.appendChild(no);
+          row.appendChild(conf);
+          cueList.appendChild(row);
+          return;
+        }
+
+        var main = mk('button', 'cue-main'); main.type = 'button';
+        main.setAttribute('aria-label', fmt(c.a) + (c.b != null ? '부터 ' + fmt(c.b) + '까지' : ' 시점') + ' ' + c.text + ' · 탭하면 이 구간을 A–B로 반복 재생');
+        main.appendChild(mk('span', 'cue-time', c.b != null ? fmt(c.a) + ' – ' + fmt(c.b) : fmt(c.a) + ' · 시점'));
+        main.appendChild(mk('span', 'cue-text', c.text));
+        if (c.sub) main.appendChild(mk('span', 'cue-sub', c.sub));
+        main.addEventListener('click', function () { jumpToCue(c.id); });
+
+        var ed = mk('button', 'icon-btn'); ed.type = 'button'; ed.setAttribute('aria-label', c.text + ' 수정');
+        ed.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg>';
+        ed.addEventListener('click', function () { openEdit(c.id); });
+
+        var del = mk('button', 'icon-btn'); del.type = 'button'; del.setAttribute('aria-label', c.text + ' 삭제');
+        del.innerHTML = '<svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>';
+        del.addEventListener('click', function () { S.editingId = null; editPanel.hidden = true; S.pendingDeleteId = c.id; renderCues(); });
+
+        row.appendChild(main); row.appendChild(ed); row.appendChild(del);
+        cueList.appendChild(row);
+      })(S.cues[i]);
+    }
+
+    lastActiveRowId = '__init__';
+    var active = currentActiveCue();
+    highlightActiveCue(active ? active.id : null);
+    syncFeet();
+    updateSavedLine();
+  }
+
+  function renderEditPanel() {
+    var c = null;
+    if (S.editingId) {
+      for (var i = 0; i < S.cues.length; i++) if (S.cues[i].id === S.editingId) c = S.cues[i];
+    }
+    if (!c) { editPanel.hidden = true; return; }
+    editPanel.hidden = false;
+    editRange.textContent = '구간 ' + (c.b != null ? fmt(c.a) + ' – ' + fmt(c.b) : fmt(c.a) + ' 시점') + ' · 지금 A–B ' + (S.a != null && S.b != null ? fmt(S.a) + ' – ' + fmt(S.b) : '없음');
+    editToAB.disabled = !(S.a != null && S.b != null);
+    editToPoint.disabled = !S.loaded;
+  }
+
+  function closeEdit() {
+    S.editingId = null;
+    editPanel.hidden = true;
+    editHint.hidden = true;
+  }
+
+  function openEdit(id) {
+    var c = null;
+    for (var i = 0; i < S.cues.length; i++) if (S.cues[i].id === id) c = S.cues[i];
+    if (!c) return;
+    S.editingId = id; S.pendingDeleteId = null;
+    editInput.value = c.text;
+    editHint.hidden = true;
+    renderEditPanel();
+    renderCues();
+    try { editInput.focus(); } catch (e) {}
+  }
+
+  function deleteCue(id) {
+    lsDel(cueKey(S.fileKey, id));
+    S.cues = S.cues.filter(function (c) { return c.id !== id; });
+    S.pendingDeleteId = null;
+    if (S.editingId === id) closeEdit();
+    lastBannerCueKey = '__reset__';
+    renderCues();
+    updateBanner();
+    updateScopeHint();
+  }
+
+  function jumpToCue(id) {
+    var c = null;
+    for (var i = 0; i < S.cues.length; i++) if (S.cues[i].id === id) c = S.cues[i];
+    if (!c || !S.loaded) return;
+    cancelCountdown();
+    var dur = S.duration;
+    var a = clamp(c.a, 0, Math.max(0, dur - 0.1));
+    var b = c.b != null ? clamp(c.b, a + 0.1, dur) : Math.min(a + POINT_WINDOW, dur);
+    if (b <= a + 0.05) b = Math.min(dur, a + 1);
+    S.a = round1(a); S.b = round1(b);
+    S.loopOn = true; S.loopCount = 0;
+    seekTo(S.a);
+    saveSettings();
+    renderLoopUI();
+    renderEditPanel();
+    updateScopeHint();
+    updateBanner();
+    if (S.playing) { /* 이미 재생 중이면 새 구간에서 이어서 */ }
+    else requestStart();
+  }
+
+  function renderAll() {
+    syncDisabled();
+    renderStage();
+    renderLoopUI();
+    renderChips();
+    renderCues();
+    renderEditPanel();
+    // mirror button is in stage (renderStage)
+    updatePlayUI();
+    updateTimeUI();
+    updateBanner();
+    updateScopeHint();
+    updateSavedLine();
+    drawWave();
+  }
+
+  /* ---------------- A-B controls ---------------- */
+  var abHintTimer = 0;
+  function setAbHint(text) {
+    abHint.textContent = text;
+    abHint.hidden = false;
+    clearTimeout(abHintTimer);
+    abHintTimer = setTimeout(function () { abHint.hidden = true; }, 2800);
+  }
+  function afterABChange() {
+    saveSettings();
+    renderLoopUI();
+    renderEditPanel();
+    updateTimeUI();
+    updateBanner();
+    updateScopeHint();
+  }
+
+  setA.addEventListener('click', function () {
+    if (!S.loaded) return;
+    var t = round1(clamp(S.t, 0, S.duration));
+    S.a = t;
+    if (S.b != null && S.a >= S.b - 0.05) { S.b = null; setAbHint('B가 A보다 앞이라 기존 B를 지웠어요. B를 다시 지정해 주세요.'); }
+    S.loopCount = 0;
+    afterABChange();
+  });
+  setB.addEventListener('click', function () {
+    if (!S.loaded) return;
+    var t = round1(clamp(S.t, 0, S.duration));
+    S.b = t;
+    if (S.a != null && S.b <= S.a + 0.05) { S.a = null; setAbHint('A가 B보다 뒤라 기존 A를 지웠어요. A를 다시 지정해 주세요.'); }
+    S.loopCount = 0;
+    afterABChange();
+  });
+  clearAB.addEventListener('click', function () {
+    if (!S.loaded) return;
+    S.a = null; S.b = null; S.loopOn = false; S.loopCount = 0;
+    afterABChange();
+  });
+
+  function onNudge(e) {
+    if (!S.loaded) return;
+    var btn = e.currentTarget;
+    var bound = btn.getAttribute('data-bound');
+    var d = parseFloat(btn.getAttribute('data-delta'));
+    if (bound === 'a') {
+      if (S.a == null) { setAbHint('먼저 A 시작을 지정해 주세요.'); return; }
+      var maxA = S.b != null ? S.b - 0.1 : S.duration - 0.1;
+      var v = clamp(round1(S.a + d), 0, Math.max(0, maxA));
+      if (v === S.a) { setAbHint('더 움직일 수 없어요.'); return; }
+      S.a = v;
+    } else {
+      if (S.b == null) { setAbHint('먼저 B 끝을 지정해 주세요.'); return; }
+      var minB = S.a != null ? S.a + 0.1 : 0.1;
+      var v2 = clamp(round1(S.b + d), minB, S.duration);
+      if (v2 === S.b) { setAbHint('더 움직일 수 없어요.'); return; }
+      S.b = v2;
+    }
+    S.loopCount = 0;
+    afterABChange();
+  }
+  for (var ni = 0; ni < nudgeBtns.length; ni++) nudgeBtns[ni].addEventListener('click', onNudge);
+
+  loopSwitch.addEventListener('click', function () {
+    if (!S.loaded) return;
+    S.loopOn = !S.loopOn;
+    renderLoopUI();
+    saveSettings();
+    updateBanner();
+  });
+  loopCount.addEventListener('click', function () {
+    if (!S.loaded) return;
+    S.loopCount = 0;
+    renderLoopUI();
+    updateBanner();
+  });
+
+  /* ---------------- transport ---------------- */
+  playBtn.addEventListener('click', function () {
+    if (!S.loaded) return;
+    if (cdState.active) { stopPlayback(); return; }
+    if (S.playing) { stopPlayback(); return; }
+    requestStart();
+  });
+  back5.addEventListener('click', function () { if (S.loaded) seekTo(S.t - 5); });
+  fwd5.addEventListener('click', function () { if (S.loaded) seekTo(S.t + 5); });
+  countdownEl.addEventListener('click', function () { stopPlayback(); });
+
+  mirrorBtn.addEventListener('click', function () {
+    S.mirror = !S.mirror;
+    mirrorBtn.setAttribute('aria-pressed', S.mirror ? 'true' : 'false');
+    mirrorBtn.classList.toggle('on', S.mirror);
+    applyMirrorToEl();
+    saveSettings();
+  });
+
+  bigToggle.addEventListener('click', function () {
+    S.bigText = !S.bigText;
+    bannerCard.classList.toggle('big', S.bigText);
+    bigToggle.setAttribute('aria-pressed', S.bigText ? 'true' : 'false');
+    bigToggle.textContent = S.bigText ? '기본 크기' : '글자 크게';
+  });
+
+  /* ---------------- progress scrub ---------------- */
+  var scrubbing = false;
+  function posFromEvent(e) {
+    var r = progress.getBoundingClientRect();
+    return clamp((e.clientX - r.left) / (r.width || 1), 0, 1);
+  }
+  progress.addEventListener('pointerdown', function (e) {
+    if (!S.loaded) return;
+    scrubbing = true;
+    try { progress.setPointerCapture(e.pointerId); } catch (err) {}
+    stopPlayback();
+    seekTo(posFromEvent(e) * S.duration);
+    if (e.preventDefault) e.preventDefault();
+  });
+  progress.addEventListener('pointermove', function (e) {
+    if (!scrubbing || !S.loaded) return;
+    seekTo(posFromEvent(e) * S.duration);
+  });
+  function endScrub() { scrubbing = false; }
+  progress.addEventListener('pointerup', endScrub);
+  progress.addEventListener('pointercancel', endScrub);
+  progress.addEventListener('keydown', function (e) {
+    if (!S.loaded) return;
+    var step = e.shiftKey ? 5 : 1;
+    if (e.key === 'ArrowLeft') { seekTo(S.t - step); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { seekTo(S.t + step); e.preventDefault(); }
+    else if (e.key === 'Home') { seekTo(0); e.preventDefault(); }
+    else if (e.key === 'End') { seekTo(S.duration); e.preventDefault(); }
+  });
+
+  /* ---------------- settings chips ---------------- */
+  var speedEls = document.querySelectorAll('#speedChips .chip');
+  for (var si = 0; si < speedEls.length; si++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        if (!S.loaded) return;
+        S.speed = Number(btn.getAttribute('data-speed'));
+        applySpeedToEl();
+        saveSettings();
+        renderChips();
+      });
+    })(speedEls[si]);
+  }
+  var countEls = document.querySelectorAll('#countChips .chip');
+  for (var ci = 0; ci < countEls.length; ci++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        if (!S.loaded) return;
+        S.countdown = Number(btn.getAttribute('data-count'));
+        if (cdState.active) cancelCountdown();
+        saveSettings();
+        renderChips();
+      });
+    })(countEls[ci]);
+  }
+  var limitEls = document.querySelectorAll('#limitChips .chip');
+  for (var li = 0; li < limitEls.length; li++) {
+    (function (btn) {
+      btn.addEventListener('click', function () {
+        if (!S.loaded) return;
+        S.limit = Number(btn.getAttribute('data-limit'));
+        saveSettings();
+        renderChips();
+        updateTimeUI();
+      });
+    })(limitEls[li]);
+  }
+
+  /* ---------------- open / sample buttons ---------------- */
+  fileInput.addEventListener('change', function () {
+    var f = fileInput.files && fileInput.files[0];
+    try { fileInput.value = ''; } catch (e) {}
+    if (f) openFile(f);
+  });
+  sampleBtn.addEventListener('click', function () { enterSample(false); });
+
+  var resetArmed = false, resetTimer = 0;
+  sampleReset.addEventListener('click', function () {
+    if (!resetArmed) {
+      resetArmed = true;
+      sampleReset.textContent = '한 번 더 누르면 처음 상태로 되돌립니다';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () { resetArmed = false; sampleReset.textContent = '샘플 큐시트 처음 상태로 되돌리기'; }, 3200);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    sampleReset.textContent = '샘플 큐시트 처음 상태로 되돌리기';
+    resetSampleCues();
+  });
+
+  fillFromSample.addEventListener('click', function () {
+    if (!S.loaded || S.kind === 'sample' || S.cues.length) return;
+    for (var i = 0; i < SAMPLE_CUES.length; i++) {
+      var row = SAMPLE_CUES[i];
+      var a = Math.min(row[0], S.duration);
+      var b = Math.min(row[1], S.duration);
+      if (b <= a + 0.05) continue;
+      var cue = { id: newId(), a: round1(a), b: round1(b), text: row[2], sub: row[3] };
+      S.cues.push(cue);
+      saveCue(cue);
+    }
+    sortCues();
+    lastBannerCueKey = '__reset__';
+    renderCues();
+    updateBanner();
+  });
+
+  /* ---------------- cue form ---------------- */
+  addForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!S.loaded) return;
+    var text = cueInput.value.trim();
+    if (!text) {
+      scopeHint.textContent = '메모를 입력해 주세요.';
+      scopeHint.classList.add('err');
+      try { cueInput.focus(); } catch (err) {}
+      return;
+    }
+    if (S.cues.length >= MAX_CUES) {
+      scopeHint.textContent = '메모는 ' + MAX_CUES + '개까지 저장할 수 있어요.';
+      scopeHint.classList.add('err');
+      return;
+    }
+    var a, b;
+    if (S.a != null && S.b != null) { a = round1(S.a); b = round1(S.b); }
+    else { a = round1(clamp(S.t, 0, S.duration)); b = null; }
+    var cue = { id: newId(), a: a, b: b, text: text, sub: '' };
+    S.cues.push(cue);
+    saveCue(cue);
+    cueInput.value = '';
+    S.pendingDeleteId = null;
+    lastBannerCueKey = '__reset__';
+    renderCues();
+    updateBanner();
+    updateScopeHint();
+  });
+  cueInput.addEventListener('input', function () {
+    if (scopeHint.classList.contains('err')) updateScopeHint();
+  });
+
+  editSave.addEventListener('click', function () {
+    var c = null;
+    if (S.editingId) for (var i = 0; i < S.cues.length; i++) if (S.cues[i].id === S.editingId) c = S.cues[i];
+    if (!c) { closeEdit(); return; }
+    var text = editInput.value.trim();
+    if (!text) {
+      editHint.textContent = '메모를 입력해 주세요.';
+      editHint.classList.remove('warn');
+      editHint.classList.add('err');
+      editHint.hidden = false;
+      editHint.style.color = 'var(--danger)';
+      try { editInput.focus(); } catch (e) {}
+      return;
+    }
+    c.text = text;
+    saveCue(c);
+    closeEdit();
+    lastBannerCueKey = '__reset__';
+    renderCues();
+    updateBanner();
+  });
+  editCancel.addEventListener('click', function () {
+    closeEdit();
+    renderCues();
+  });
+  editToAB.addEventListener('click', function () {
+    var c = null;
+    if (S.editingId) for (var i = 0; i < S.cues.length; i++) if (S.cues[i].id === S.editingId) c = S.cues[i];
+    if (!c || S.a == null || S.b == null) return;
+    c.a = round1(S.a); c.b = round1(S.b);
+    saveCue(c);
+    editHint.textContent = '구간을 ' + fmt(c.a) + ' – ' + fmt(c.b) + '로 바꿨어요.';
+    editHint.style.color = ''; editHint.classList.remove('err', 'warn');
+    editHint.hidden = false;
+    lastBannerCueKey = '__reset__';
+    renderEditPanel();
+    renderCues();
+    updateBanner();
+  });
+  editToPoint.addEventListener('click', function () {
+    var c = null;
+    if (S.editingId) for (var i = 0; i < S.cues.length; i++) if (S.cues[i].id === S.editingId) c = S.cues[i];
+    if (!c || !S.loaded) return;
+    c.a = round1(clamp(S.t, 0, S.duration)); c.b = null;
+    saveCue(c);
+    editHint.textContent = '구간을 ' + fmt(c.a) + ' 시점으로 바꿨어요.';
+    editHint.style.color = ''; editHint.classList.remove('err', 'warn');
+    editHint.hidden = false;
+    lastBannerCueKey = '__reset__';
+    renderEditPanel();
+    renderCues();
+    updateBanner();
+  });
+  editInput.addEventListener('input', function () {
+    if (!editHint.hidden && editHint.classList.contains('err')) { editHint.hidden = true; editHint.classList.remove('err'); }
+  });
+
+  /* ---------------- init ---------------- */
+  window.addEventListener('pagehide', function () { savePos(true); });
+  window.addEventListener('beforeunload', function () { savePos(true); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') savePos(true); });
+
+  function init() {
+    renderAll();
+    restoreLastSession();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
