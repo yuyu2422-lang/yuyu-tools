@@ -472,6 +472,24 @@
         </div>
       </section>
 
+      <!-- 실수 구간 · 점진 배속 · 실전 모드 (뮤즈김비서 추가) -->
+      <section class="card" aria-labelledby="snTitle">
+        <div class="card-head">
+          <h2 class="card-title" id="snTitle">실수 구간 · 실전 연습</h2>
+          <span class="count" id="snCount">실수 0개</span>
+        </div>
+        <div class="ab-set">
+          <button class="btn key" id="snMark" type="button">✕ 지금 실수 표시</button>
+          <button class="btn" id="snRepeat" type="button" aria-pressed="false">실수 구간만 반복</button>
+        </div>
+        <div class="chips" id="snList" style="margin-top:10px"></div>
+        <div class="ab-set" style="margin-top:10px">
+          <button class="btn" id="snGradual" type="button" aria-pressed="false">점진 배속 0.75→0.9→1.0</button>
+          <button class="btn" id="snRandom" type="button">실전 랜덤 시작</button>
+        </div>
+        <p class="hint" id="snHint">틀린 순간 ‘실수 표시’를 누르면 그 지점이 저장돼요. ‘실수 구간만 반복’을 켜면 표시한 지점 앞 3초부터 뒤 3초까지 차례로 반복해요. 점진 배속은 구간반복 3번마다 속도가 올라가요.</p>
+      </section>
+
       <!-- 배속 · 카운트다운 · 제한시간 -->
       <section class="card" aria-labelledby="setTitle">
         <h2 class="card-title" id="setTitle">배속 · 카운트다운 · 제한시간</h2>
@@ -2414,6 +2432,242 @@
     restoreLastSession();
   }
   init();
+})();
+</script>
+<script>
+/* 무대노트 오프라인 캐시: 온라인이면 새 버전을 받고, 오프라인이면 마지막 버전을 연다 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').then(function (reg) {
+      reg.update();
+    }).catch(function () {});
+  });
+}
+</script>
+<script>
+/* 무대노트 추가 기능: 실수 구간 · 점진 배속 · 실전 랜덤 시작 · 화면 꺼짐 방지 */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var markBtn = $('snMark'), repeatBtn = $('snRepeat'), gradualBtn = $('snGradual'),
+      randomBtn = $('snRandom'), listEl = $('snList'), countEl = $('snCount'), hintEl = $('snHint');
+  if (!markBtn) return;
+
+  function media() { return document.querySelector('#stageVisual audio, #stageVisual video'); }
+  function parseTime(txt) {
+    var m = /(\d+):(\d{2})(?:\.(\d))?/.exec(txt || '');
+    if (!m) return 0;
+    return Number(m[1]) * 60 + Number(m[2]) + (m[3] ? Number(m[3]) / 10 : 0);
+  }
+  function now() {
+    var el = media();
+    if (el && isFinite(el.currentTime)) return el.currentTime;
+    return parseTime(($('timeNow') || {}).textContent);
+  }
+  function duration() {
+    var el = media();
+    if (el && isFinite(el.duration) && el.duration > 0) return el.duration;
+    return parseTime(($('timeTotal') || {}).textContent);
+  }
+  function fmt(t) {
+    t = Math.max(0, t);
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function fileKey() {
+    var meta = (($('fileMeta') || {}).textContent || '').trim();
+    return 'stageNote.mistakes.' + (meta || 'sample');
+  }
+  function loadMistakes() {
+    try {
+      var v = JSON.parse(localStorage.getItem(fileKey()) || '[]');
+      return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'number' && isFinite(x); }).sort(function (a, b) { return a - b; }) : [];
+    } catch (e) { return []; }
+  }
+  function saveMistakes(list) {
+    try { localStorage.setItem(fileKey(), JSON.stringify(list)); } catch (e) {}
+  }
+  var mistakes = loadMistakes();
+  var lastFileKey = fileKey();
+
+  function render() {
+    countEl.textContent = '실수 ' + mistakes.length + '개';
+    listEl.innerHTML = '';
+    mistakes.forEach(function (t, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = '✕ ' + fmt(t);
+      b.title = '누르면 이 지점 앞 3초로 이동, 길게 누르면 삭제';
+      var timer = null, longPressed = false;
+      b.addEventListener('pointerdown', function () {
+        longPressed = false;
+        timer = setTimeout(function () {
+          longPressed = true;
+          mistakes.splice(i, 1);
+          saveMistakes(mistakes);
+          render();
+          hintEl.textContent = fmt(t) + ' 실수 표시를 지웠어요.';
+        }, 600);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+        b.addEventListener(ev, function () { if (timer) clearTimeout(timer); });
+      });
+      b.addEventListener('click', function () {
+        if (longPressed) return;
+        seek(Math.max(0, t - 3));
+        play();
+      });
+      listEl.appendChild(b);
+    });
+  }
+
+  function seek(t) {
+    var el = media();
+    if (el) { try { el.currentTime = t; return; } catch (e) {} }
+    /* 샘플 모드 등 미디어가 없을 때는 진행 바 클릭으로 이동 */
+    var bar = $('progress'), dur = duration();
+    if (bar && dur > 0) {
+      var r = bar.getBoundingClientRect();
+      var x = r.left + r.width * Math.min(1, Math.max(0, t / dur));
+      bar.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, bubbles: true, pointerId: 1 }));
+      bar.dispatchEvent(new PointerEvent('pointerup', { clientX: x, bubbles: true, pointerId: 1 }));
+    }
+  }
+  function isPlaying() {
+    var el = media();
+    if (el) return !el.paused;
+    return (($('playLabel') || {}).textContent || '').indexOf('일시') >= 0;
+  }
+  function play() {
+    if (isPlaying()) return;
+    var el = media();
+    if (el) { var p = el.play(); if (p && p.catch) p.catch(function () {}); return; }
+    var btn = $('playBtn');
+    if (btn) btn.click();
+  }
+
+  markBtn.addEventListener('click', function () {
+    if (!(duration() > 0)) { hintEl.textContent = '먼저 음원·영상을 열어 주세요.'; return; }
+    var t = Math.round(now() * 10) / 10;
+    if (mistakes.indexOf(t) < 0) mistakes.push(t);
+    mistakes.sort(function (a, b) { return a - b; });
+    saveMistakes(mistakes);
+    render();
+    if (navigator.vibrate) navigator.vibrate(60);
+    hintEl.textContent = fmt(t) + ' 지점을 실수로 표시했어요. 총 ' + mistakes.length + '개예요.';
+  });
+
+  /* 실수 구간만 반복: 표시 지점 -3초 ~ +3초를 차례로 */
+  var repeatOn = false, repeatIdx = 0;
+  repeatBtn.addEventListener('click', function () {
+    if (!repeatOn && mistakes.length === 0) {
+      hintEl.textContent = '먼저 실수 표시를 해 주세요.';
+      return;
+    }
+    repeatOn = !repeatOn;
+    repeatBtn.setAttribute('aria-pressed', repeatOn ? 'true' : 'false');
+    repeatBtn.classList.toggle('on', repeatOn);
+    if (repeatOn) {
+      repeatIdx = 0;
+      seek(Math.max(0, mistakes[0] - 3));
+      play();
+      hintEl.textContent = '실수 구간만 반복 중이에요. (' + fmt(mistakes[0]) + ' 지점)';
+    } else {
+      hintEl.textContent = '실수 구간 반복을 껐어요.';
+    }
+  });
+
+  /* 점진 배속: 구간이 처음으로 돌아갈 때마다 세어 3번마다 속도 올리기 */
+  var gradualOn = false, wrapCount = 0, prevT = 0;
+  var speedSteps = [0.75, 0.9, 1];
+  function setSpeed(v) {
+    var chips = document.querySelectorAll('#speedChips .chip');
+    for (var i = 0; i < chips.length; i++) {
+      if (Number(chips[i].getAttribute('data-speed')) === v && !chips[i].disabled) {
+        chips[i].click();
+        return;
+      }
+    }
+    var el = media();
+    if (el) { try { el.playbackRate = v; } catch (e) {} }
+  }
+  gradualBtn.addEventListener('click', function () {
+    gradualOn = !gradualOn;
+    wrapCount = 0;
+    gradualBtn.setAttribute('aria-pressed', gradualOn ? 'true' : 'false');
+    gradualBtn.classList.toggle('on', gradualOn);
+    if (gradualOn) {
+      setSpeed(speedSteps[0]);
+      hintEl.textContent = '점진 배속 시작: 0.75배로 3번 반복하면 0.9배, 또 3번이면 1.0배가 돼요. 구간반복(A–B)을 켜 두세요.';
+    } else {
+      hintEl.textContent = '점진 배속을 껐어요.';
+    }
+  });
+
+  randomBtn.addEventListener('click', function () {
+    var dur = duration();
+    if (!(dur > 10)) { hintEl.textContent = '먼저 음원·영상을 열어 주세요.'; return; }
+    var t = dur * (0.1 + Math.random() * 0.7);
+    seek(t);
+    play();
+    hintEl.textContent = '실전 랜덤 시작: ' + fmt(t) + ' 지점부터 바로 들어가세요!';
+  });
+
+
+
+  /* 화면 꺼짐 방지 */
+  var wakeLock = null;
+  function requestWakeLock() {
+    if (!('wakeLock' in navigator) || wakeLock) return;
+    navigator.wakeLock.request('screen').then(function (lock) {
+      wakeLock = lock;
+      lock.addEventListener('release', function () { wakeLock = null; });
+    }).catch(function () {});
+  }
+  document.addEventListener('play', requestWakeLock, true);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && isPlaying()) requestWakeLock();
+  });
+
+  /* 감시 루프 */
+  setInterval(function () {
+    var key = fileKey();
+    if (key !== lastFileKey) {
+      lastFileKey = key;
+      mistakes = loadMistakes();
+      repeatOn = false;
+      repeatBtn.setAttribute('aria-pressed', 'false');
+      repeatBtn.classList.remove('on');
+      render();
+    }
+    var t = now();
+    if (repeatOn && mistakes.length > 0 && isPlaying()) {
+      var target = mistakes[Math.min(repeatIdx, mistakes.length - 1)];
+      if (t >= target + 3) {
+        repeatIdx = (repeatIdx + 1) % mistakes.length;
+        seek(Math.max(0, mistakes[repeatIdx] - 3));
+        hintEl.textContent = '실수 구간만 반복 중이에요. (' + fmt(mistakes[repeatIdx]) + ' 지점)';
+      }
+    }
+    if (gradualOn && isPlaying() && prevT - t > 1) {
+      wrapCount += 1;
+      if (wrapCount % 3 === 0) {
+        var step = Math.min(speedSteps.length - 1, Math.floor(wrapCount / 3));
+        setSpeed(speedSteps[step]);
+        hintEl.textContent = '점진 배속: ' + speedSteps[step] + '배로 올렸어요.';
+        if (step === speedSteps.length - 1) {
+          gradualOn = false;
+          gradualBtn.setAttribute('aria-pressed', 'false');
+          gradualBtn.classList.remove('on');
+          hintEl.textContent = '점진 배속 완료: 1.0배 실전 속도예요!';
+        }
+      }
+    }
+    prevT = t;
+  }, 200);
+
+  render();
 })();
 </script>
 </body>
