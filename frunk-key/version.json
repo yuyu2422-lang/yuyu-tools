@@ -1,1 +1,1 @@
-{"versionCode": 3, "versionName": "1.1.1", "apkUrl": "https://yuyu2422-lang.github.io/yuyu-tools/frunk-key/tesla-frunk-key.apk", "notes": "잠금 화면에서 잠금 해제 없이 바로 실행 (화면 켜짐 + 잠금 화면 위 표시)"}
+{"versionCode": 4, "versionName": "1.1.2", "apkUrl": "https://yuyu2422-lang.github.io/yuyu-tools/frunk-key/tesla-frunk-key.apk", "notes": "차량 스캔 보강 — 연결·페어링된 테슬라 기기와 Tesla 이름·서비스 UUID 광고까지 후보로 찾고, 0건이면 GPS·주변 스캔 기기 수·연결 상태 진단 표시"}
