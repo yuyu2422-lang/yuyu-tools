@@ -2808,7 +2808,10 @@
       shareLinkOut.value = link; shareLinkOut.hidden = false;
       copyToClipboard(link).then(function (ok) {
         if (ok) setShareStatus('공유 링크를 복사했어요. 카카오톡·문자에 붙여넣어 보내세요. (길이 ' + link.length.toLocaleString() + '자)', false);
-        else setShareStatus('자동 복사가 안 됐어요. 아래 링크 칸을 길게 눌러 전체를 복사해 주세요.', true);
+        else {
+          setShareStatus('자동 복사가 안 됐어요. 아래 링크 칸을 길게 눌러 전체를 복사해 주세요.', true);
+          try { shareLinkOut.focus(); shareLinkOut.select(); } catch (e) {}
+        }
       });
     }
     if (shareCache.title === title && shareCache.link) { useLink(shareCache.link); return; }
@@ -2946,6 +2949,7 @@
   shareModal.addEventListener('click', function (e) { if (e.target === shareModal) closeShareModal(); });
   shareLinkBtn.addEventListener('click', onShareLinkClick);
   shareJsonBtn.addEventListener('click', onShareJsonClick);
+  shareLinkOut.addEventListener('focus', function () { try { shareLinkOut.select(); } catch (e) {} });
   shareTitleInput.addEventListener('input', function () {
     updateShareSummary();
     clearTimeout(shareTitleTimer);
