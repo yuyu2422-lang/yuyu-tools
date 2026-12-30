@@ -248,6 +248,25 @@
   .sample-foot, .fill-foot { margin-top: 10px; }
   .foot-note { margin: 2px 4px 0; font-size: 12px; line-height: 1.5; color: var(--quiet); }
 
+  /* cue share / import */
+  .share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .share-row .btn { padding: 0 8px; min-height: 48px; }
+  .share-guide { margin: 8px 0 0; }
+  .notice-bar { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--fill); font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+  .notice-bar.warn { background: var(--amber-bg); color: var(--amber); }
+  .notice-bar.err { background: var(--danger-bg); color: var(--danger); }
+  .sheet-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); background: rgba(8, 10, 14, .58); }
+  @media (min-width: 560px) { .sheet-modal { align-items: center; padding-bottom: 14px; } }
+  .sheet-dialog { width: 100%; max-width: 460px; max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); overflow: auto; box-shadow: 0 14px 44px rgba(0, 0, 0, .35); }
+  .sheet-dialog .card-title { margin: 0; }
+  .sheet-lead { margin: 4px 0 0; font-size: 15px; font-weight: 700; line-height: 1.45; }
+  .sheet-dialog .label { margin: 12px 0 8px; display: block; }
+  .share-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .share-link-out { margin-top: 10px; font-size: 13px; }
+  .share-status { margin: 10px 0 0; font-size: 13px; font-weight: 600; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+  .share-status.err { color: var(--danger); }
+  body.modal-open { overflow: hidden; }
+
   /* mode tabs: 연습 모드 / 2분할 비교 */
   .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0 0 12px; padding: 4px; border-radius: 14px; background: var(--fill); }
   .mode-tab { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--quiet); font-size: 14px; font-weight: 700; transition: background .15s ease-out, color .15s ease-out, transform .12s ease-out; }
@@ -349,6 +368,8 @@
     <button class="mode-tab" id="tabPractice" type="button" role="tab" aria-selected="true" aria-controls="practiceView">연습 모드</button>
     <button class="mode-tab" id="tabCompare" type="button" role="tab" aria-selected="false" aria-controls="compareView">2분할 비교</button>
   </nav>
+
+  <div class="notice-bar" id="shareNotice" hidden role="status" aria-live="polite"></div>
 
   <main class="grid" id="practiceView">
     <div class="col">
@@ -561,6 +582,13 @@
         <div class="fill-foot" id="fillFoot" hidden>
           <button class="btn block" id="fillFromSample" type="button">이 파일에 ‘신명’ 6막 큐시트 채우기</button>
         </div>
+
+        <div class="share-row">
+          <button class="btn" id="shareBtn" type="button" disabled>큐시트 공유</button>
+          <button class="btn" id="importBtn" type="button">큐시트 불러오기</button>
+        </div>
+        <input class="sr-only" type="file" id="importFile" accept=".json,application/json" aria-label="큐시트 JSON 파일 고르기">
+        <p class="hint share-guide">음원·영상 파일은 각자 폰에서 열어 주세요. 큐시트(구간·메모)만 불러옵니다.</p>
       </section>
 
       <p class="foot-note">파일은 서버로 전송되지 않고 이 기기 안에서만 재생됩니다. 큐시트는 파일 이름 기준으로 저장되어, 같은 파일을 다시 열면 자동으로 복원됩니다.</p>
@@ -642,6 +670,39 @@
   </section>
 </div>
 
+<!-- 큐시트 공유 -->
+<div class="sheet-modal" id="shareModal" hidden>
+  <div class="sheet-dialog card" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="card-head">
+      <h2 class="card-title" id="shareModalTitle">큐시트 공유</h2>
+      <button class="icon-btn" id="shareClose" type="button" aria-label="닫기">✕</button>
+    </div>
+    <label class="label" for="shareTitle">큐시트 제목</label>
+    <input class="field" id="shareTitle" type="text" maxlength="40" autocomplete="off" aria-label="큐시트 제목">
+    <p class="hint" id="shareSummary"></p>
+    <div class="share-actions">
+      <button class="btn key block" id="shareLinkBtn" type="button">공유 링크 복사</button>
+      <button class="btn block" id="shareJsonBtn" type="button">JSON 파일로 저장</button>
+    </div>
+    <input class="field share-link-out" id="shareLinkOut" type="text" readonly hidden aria-label="공유 링크">
+    <p class="share-status" id="shareStatus" role="status" aria-live="polite"></p>
+    <p class="hint">음원·영상 파일은 각자 폰에서 열어 주세요. 큐시트(구간·메모)만 공유돼요. 링크에는 음원·영상 파일이 들어가지 않아요.</p>
+  </div>
+</div>
+
+<!-- 공유받은 큐시트 확인 -->
+<div class="sheet-modal" id="importModal" hidden>
+  <div class="sheet-dialog card" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+    <h2 class="card-title" id="importModalTitle">공유받은 큐시트</h2>
+    <p class="sheet-lead" id="importLead"></p>
+    <p class="hint" id="importInfo"></p>
+    <div class="share-actions">
+      <button class="btn key block" id="importApply" type="button">불러오기</button>
+      <button class="btn block" id="importCancel" type="button">나중에</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -649,6 +710,8 @@
   /* ---------------- constants ---------------- */
   var NS = 'stage-note:v1:';
   var SAMPLE_KEY = 'sample';
+  var SHARED_KEY = 'shared';
+  var SHARE_BASE = 'https://yuyu2422-lang.github.io/yuyu-tools/stage-note/';
   var LAST_KEY = NS + 'last';
   var VOICE_KEY = NS + 'voice';
   var CMP_KEY = NS + 'cmp';
@@ -705,6 +768,10 @@
   var editPanel = $('editPanel'), editInput = $('editInput'), editRange = $('editRange');
   var editToAB = $('editToAB'), editToPoint = $('editToPoint'), editSave = $('editSave'), editCancel = $('editCancel'), editHint = $('editHint');
   var sampleFoot = $('sampleFoot'), sampleReset = $('sampleReset'), fillFoot = $('fillFoot'), fillFromSample = $('fillFromSample');
+  var shareBtn = $('shareBtn'), importBtn = $('importBtn'), importFile = $('importFile'), shareNotice = $('shareNotice');
+  var shareModal = $('shareModal'), shareClose = $('shareClose'), shareTitleInput = $('shareTitle'), shareSummary = $('shareSummary');
+  var shareLinkBtn = $('shareLinkBtn'), shareJsonBtn = $('shareJsonBtn'), shareLinkOut = $('shareLinkOut'), shareStatusEl = $('shareStatus');
+  var importModal = $('importModal'), importLead = $('importLead'), importInfo = $('importInfo'), importApply = $('importApply'), importCancel = $('importCancel');
   var nudgeBtns = document.querySelectorAll('.nudge');
   var voiceBtn = $('voiceBtn'), voiceState = $('voiceState');
   var tabPractice = $('tabPractice'), tabCompare = $('tabCompare'), practiceView = $('practiceView'), compareView = $('compareView');
@@ -805,7 +872,7 @@
     saveFileMeta();
   }
   function saveFileMeta() {
-    if (!S.fileKey || S.fileKey === SAMPLE_KEY) return;
+    if (!S.fileKey || S.fileKey === SAMPLE_KEY || S.fileKey === SHARED_KEY) return;
     lsSet(metaKey(S.fileKey), { name: S.fileName, size: S.fileSize || 0, duration: round1(S.duration), updated: Date.now() });
   }
   function loadSettingsFor(fk) {
@@ -849,7 +916,7 @@
   }
   var lastPosSavedAt = 0, lastPosVal = -1;
   function savePos(force) {
-    if (!S.loaded || !S.fileKey || S.kind === 'sample' || !(S.duration > 0)) return;
+    if (!S.loaded || !S.fileKey || S.kind === 'sample' || S.kind === 'shared' || !(S.duration > 0)) return;
     var t = round1(clamp(S.t, 0, S.duration));
     var now = Date.now();
     if (!force) {
@@ -941,11 +1008,16 @@
 
   function restoreLastSession() {
     var last = lsGet(LAST_KEY);
-    if (!last || last.kind !== 'file' || !last.fileKey) return;
+    if (!last) return;
+    if (last.kind === 'shared') {
+      if (loadCues(SHARED_KEY).length) enterShared();
+      return;
+    }
+    if (last.kind !== 'file' || !last.fileKey) return;
     setKeepLine('이 기기에 저장된 파일을 불러오는 중…', false);
     idbGet(MEDIA_REC).then(function (rec) {
       if (!rec || !rec.blob || rec.fileKey !== last.fileKey) { setKeepLine('', false); return; }
-      if (S.kind !== 'none') return;
+      if (S.kind !== 'none' && S.kind !== 'shared') return;
       var file = null;
       try {
         file = new File([rec.blob], rec.name || last.name || '연습 파일', { type: rec.type || rec.blob.type || '', lastModified: rec.savedAt || Date.now() });
@@ -1034,6 +1106,7 @@
     S.editingId = null; S.pendingDeleteId = null;
     S.cues = loadCues(S.fileKey);
     loadSettingsFor(S.fileKey);
+    maybeApplySharedToFile();
 
     var url;
     try { url = URL.createObjectURL(file); } catch (e) { showFileMeta('파일을 열지 못했어요. 다시 시도해 주세요.', true); renderAll(); return; }
@@ -1083,6 +1156,15 @@
     renderAll();
     if (S.kind === 'audio' && S.file) buildWave(S.file, S.fileKey);
     showFileMeta((S.kind === 'video' ? '영상' : '음원') + ' · ' + S.fileName + ' · ' + fmt(S.duration) + (resumed ? ' · 마지막에 보던 ' + fmt(resumed) + '부터 이어서' : ''), false);
+    if (autoSharedInfo && autoSharedInfo.fk === S.fileKey) {
+      var as = autoSharedInfo;
+      autoSharedInfo = null;
+      var autoMsg = '공유받은 큐시트 ‘' + as.title + '’ (구간 ' + as.count + '개)을 이 파일에 적용했어요.';
+      if (as.duration > 0 && Math.abs(as.duration - S.duration) > 1.5) {
+        autoMsg += ' 원본 길이 ' + fmt(as.duration) + '와 이 파일 길이 ' + fmt(S.duration) + '가 달라서 구간을 확인해 주세요.';
+        showShareNotice(autoMsg, true);
+      } else showShareNotice(autoMsg, false);
+    }
     persistMedia();
   }
 
@@ -1524,7 +1606,7 @@
   function tick(ts) {
     rafId = 0;
     if (!S.playing || S.priming) return;
-    if (S.kind === 'sample') {
+    if (S.kind === 'sample' || S.kind === 'shared') {
       var dt = (ts - lastTs) / 1000;
       if (!(dt > 0) || dt > 0.25) dt = 0.016;
       lastTs = ts;
@@ -1559,7 +1641,7 @@
     var end = S.b != null ? Math.min(S.b, dur) : dur;
     var start = S.a != null ? Math.min(S.a, end - 0.05) : 0;
     if (start < 0) start = 0;
-    var eps = S.kind === 'sample' ? 0 : 0.02;
+    var eps = (S.kind === 'sample' || S.kind === 'shared') ? 0 : 0.02;
     if (S.t >= end - eps) {
       if (S.loopOn && end - start > 0.08) {
         S.loopCount += 1;
@@ -1674,7 +1756,7 @@
 
   function startPlayback() {
     if (!S.loaded) return;
-    if (S.kind === 'sample') {
+    if (S.kind === 'sample' || S.kind === 'shared') {
       S.playing = true;
       lastTs = performance.now();
       ensureTick();
@@ -1845,12 +1927,12 @@
 
   function renderStage() {
     stageEmpty.hidden = !!S.loaded;
-    var showWave = S.loaded && (S.kind === 'audio' || S.kind === 'sample');
+    var showWave = S.loaded && (S.kind === 'audio' || S.kind === 'sample' || S.kind === 'shared');
     waveCanvas.hidden = !showWave;
     stageVisual.classList.toggle('has-media', !!S.loaded);
     stageVisual.classList.toggle('has-video', S.loaded && S.kind === 'video');
     kindBadge.hidden = !S.loaded;
-    if (S.loaded) kindBadge.textContent = S.kind === 'sample' ? '샘플 타임라인 · 소리 없음' : (S.kind === 'video' ? '영상' : '음원');
+    if (S.loaded) kindBadge.textContent = S.kind === 'sample' ? '샘플 타임라인 · 소리 없음' : (S.kind === 'shared' ? '공유받은 큐시트 · 소리 없음' : (S.kind === 'video' ? '영상' : '음원'));
     mirrorBtn.hidden = !(S.loaded && S.kind === 'video');
     mirrorBtn.setAttribute('aria-pressed', S.mirror ? 'true' : 'false');
     mirrorBtn.classList.toggle('on', !!S.mirror);
@@ -1886,7 +1968,7 @@
 
   function syncFeet() {
     sampleFoot.hidden = S.kind !== 'sample';
-    fillFoot.hidden = !(S.loaded && S.kind !== 'sample' && S.cues.length === 0 && S.fileName.indexOf('신명') >= 0);
+    fillFoot.hidden = !(S.loaded && S.kind !== 'sample' && S.kind !== 'shared' && S.cues.length === 0 && S.fileName.indexOf('신명') >= 0);
   }
 
   function updateSavedLine() {
@@ -1908,6 +1990,7 @@
       if (!Object.prototype.hasOwnProperty.call(map, fk2) || map[fk2] <= 0) continue;
       var nm;
       if (fk2 === SAMPLE_KEY) nm = '‘신명’ 샘플';
+      else if (fk2 === SHARED_KEY) nm = '공유받은 큐시트' + (sharedTitle() ? ' (' + sharedTitle() + ')' : '');
       else { var m = lsGet(metaKey(fk2)); nm = m && m.name ? m.name : '이름 없는 파일'; }
       if (nm.length > 22) nm = nm.slice(0, 21) + '…';
       parts.push(nm + ' ' + map[fk2] + '개');
@@ -1970,6 +2053,7 @@
     highlightActiveCue(active ? active.id : null);
     syncFeet();
     updateSavedLine();
+    if (shareBtn) shareBtn.disabled = S.cues.length === 0;
   }
 
   function renderEditPanel() {
@@ -2004,6 +2088,7 @@
 
   function deleteCue(id) {
     lsDel(cueKey(S.fileKey, id));
+    markTouched();
     S.cues = S.cues.filter(function (c) { return c.id !== id; });
     S.pendingDeleteId = null;
     if (S.editingId === id) closeEdit();
@@ -2255,6 +2340,7 @@
       saveCue(cue);
     }
     sortCues();
+    markTouched();
     lastBannerCueKey = '__reset__';
     renderCues();
     updateBanner();
@@ -2282,6 +2368,7 @@
     var cue = { id: newId(), a: a, b: b, text: text, sub: '' };
     S.cues.push(cue);
     saveCue(cue);
+    markTouched();
     cueInput.value = '';
     S.pendingDeleteId = null;
     lastBannerCueKey = '__reset__';
@@ -2309,6 +2396,7 @@
     }
     c.text = text;
     saveCue(c);
+    markTouched();
     closeEdit();
     lastBannerCueKey = '__reset__';
     renderCues();
@@ -2324,6 +2412,7 @@
     if (!c || S.a == null || S.b == null) return;
     c.a = round1(S.a); c.b = round1(S.b);
     saveCue(c);
+    markTouched();
     editHint.textContent = '구간을 ' + fmt(c.a) + ' – ' + fmt(c.b) + '로 바꿨어요.';
     editHint.style.color = ''; editHint.classList.remove('err', 'warn');
     editHint.hidden = false;
@@ -2338,6 +2427,7 @@
     if (!c || !S.loaded) return;
     c.a = round1(clamp(S.t, 0, S.duration)); c.b = null;
     saveCue(c);
+    markTouched();
     editHint.textContent = '구간을 ' + fmt(c.a) + ' 시점으로 바꿨어요.';
     editHint.style.color = ''; editHint.classList.remove('err', 'warn');
     editHint.hidden = false;
@@ -2349,6 +2439,439 @@
   editInput.addEventListener('input', function () {
     if (!editHint.hidden && editHint.classList.contains('err')) { editHint.hidden = true; editHint.classList.remove('err'); }
   });
+
+  /* ---------------- 큐시트 공유 · 가져오기 (서버 없이 링크·JSON) ---------------- */
+  var SHARED_TITLE_KEY = NS + 'shared:title';
+  var SHARED_DUR_KEY = NS + 'shared:duration';
+  var shareCache = { title: '', token: '', link: '' };
+  var shareBuildSeq = 0;
+  var shareTitleTimer = 0;
+  var shareNoticeTimer = 0;
+  var pendingImport = null;
+  var autoSharedInfo = null;
+  var shareModalOpen = false, importModalOpen = false;
+  var cueHashBusy = false;
+
+  function sharedTitle() { var v = lsGet(SHARED_TITLE_KEY); return typeof v === 'string' ? v.trim() : ''; }
+  function touchedKey(fk) { return NS + 'f:' + fk + ':touched'; }
+  function markTouched() { if (S.fileKey) lsSet(touchedKey(S.fileKey), 1); }
+
+  function clearBucket(fk) {
+    var prefix = NS + 'f:' + fk + ':c:';
+    var keys = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(prefix) === 0) keys.push(k);
+      }
+    } catch (e) {}
+    for (var j = 0; j < keys.length; j++) lsDel(keys[j]);
+  }
+
+  function showShareNotice(text, isErr) {
+    if (!shareNotice) return;
+    clearTimeout(shareNoticeTimer);
+    if (!text) { shareNotice.hidden = true; shareNotice.textContent = ''; shareNotice.classList.remove('warn', 'err'); return; }
+    shareNotice.hidden = false;
+    shareNotice.textContent = text;
+    shareNotice.classList.toggle('err', !!isErr);
+    shareNotice.classList.toggle('warn', !!isErr);
+    shareNoticeTimer = setTimeout(function () {
+      shareNotice.hidden = true; shareNotice.textContent = ''; shareNotice.classList.remove('warn', 'err');
+    }, isErr ? 12000 : 8000);
+  }
+
+  function cleanTitle(s) {
+    return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  }
+  function baseName(name) {
+    return String(name || '').replace(/\.[a-z0-9]{2,5}$/i, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  }
+  function defaultShareTitle() {
+    if (S.kind === 'sample') return '신명 6막 큐시트';
+    if (S.kind === 'shared') return cleanTitle(sharedTitle()) || '공유받은 큐시트';
+    if (S.kind === 'audio' || S.kind === 'video') {
+      var saved = lsGet(sheetTitleKey(S.fileKey));
+      if (typeof saved === 'string' && cleanTitle(saved)) return cleanTitle(saved);
+      return baseName(S.fileName) || '무대노트 큐시트';
+    }
+    return '무대노트 큐시트';
+  }
+  function sheetTitleKey(fk) { return NS + 'f:' + fk + ':sheettitle'; }
+  function safeFileName(s) {
+    return cleanTitle(s).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, '_').slice(0, 30) || '큐시트';
+  }
+
+  function buildSheet(title) {
+    var cues = [];
+    for (var i = 0; i < S.cues.length; i++) {
+      var c = S.cues[i];
+      cues.push({ a: round1(c.a), b: c.b == null ? null : round1(c.b), text: String(c.text || ''), sub: String(c.sub || '') });
+    }
+    return {
+      app: 'stage-note', v: 1, title: title,
+      duration: (S.duration > 0 && isFinite(S.duration)) ? round1(S.duration) : 0,
+      cues: cues,
+      settings: { speed: S.speed, countdown: S.countdown, limit: S.limit, loopOn: !!S.loopOn },
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  function sanitizeSheet(raw) {
+    if (!raw || typeof raw !== 'object' || Object.prototype.toString.call(raw.cues) !== '[object Array]') return null;
+    var title = cleanTitle(raw.title) || '이름 없는 큐시트';
+    var cues = [];
+    for (var i = 0; i < raw.cues.length && cues.length < MAX_CUES; i++) {
+      var c = raw.cues[i];
+      if (!c || typeof c !== 'object') continue;
+      var a = Number(c.a);
+      if (!isFinite(a) || a < 0 || a > 86400) continue;
+      var b = c.b == null ? null : Number(c.b);
+      if (b != null && (!isFinite(b) || b <= a || b > 86400)) b = null;
+      var text = cleanTitle(c.text);
+      if (!text) continue;
+      var sub = String(c.sub == null ? '' : c.sub).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+      cues.push({ a: round1(a), b: b == null ? null : round1(b), text: text, sub: sub });
+    }
+    if (!cues.length) return null;
+    cues.sort(function (x, y) { return x.a - y.a || ((x.b == null ? 1e9 : x.b) - (y.b == null ? 1e9 : y.b)); });
+    var dur = Number(raw.duration);
+    if (!isFinite(dur) || dur <= 0 || dur > 86400) dur = 0;
+    var settings = null;
+    if (raw.settings && typeof raw.settings === 'object') {
+      settings = {};
+      var st = raw.settings;
+      if (SPEEDS.indexOf(Number(st.speed)) >= 0) settings.speed = Number(st.speed);
+      if (COUNTDOWNS.indexOf(Number(st.countdown)) >= 0) settings.countdown = Number(st.countdown);
+      if (LIMITS.indexOf(Number(st.limit)) >= 0) settings.limit = Number(st.limit);
+      if (typeof st.loopOn === 'boolean') settings.loopOn = st.loopOn;
+    }
+    return { title: title, duration: dur, cues: cues, settings: settings };
+  }
+
+  function bytesToB64url(bytes) {
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function b64urlToBytes(text) {
+    var s = String(text || '').replace(/-/g, '+').replace(/_/g, '/');
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(s)) throw new Error('bad base64');
+    while (s.length % 4) s += '=';
+    var bin = atob(s);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function encodeSheet(sheet) {
+    var bytes = new TextEncoder().encode(JSON.stringify(sheet));
+    var plain = 'p1.' + bytesToB64url(bytes);
+    try {
+      if (typeof CompressionStream === 'function' && typeof Response === 'function' && typeof Blob === 'function') {
+        var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+        return new Response(stream).arrayBuffer().then(function (buf) {
+          var packed = 'z1.' + bytesToB64url(new Uint8Array(buf));
+          return packed.length < plain.length ? packed : plain;
+        })['catch'](function () { return plain; });
+      }
+    } catch (e) {}
+    return Promise.resolve(plain);
+  }
+  function decodeSheet(token) {
+    return new Promise(function (resolve) {
+      token = String(token || '').trim();
+      try { token = decodeURIComponent(token); } catch (e) {}
+      if (!token || token.length > 200000) throw new Error('empty');
+      var kind = 'p1', body = token;
+      var m = /^([a-z][0-9])\./.exec(token);
+      if (m) { kind = m[1]; body = token.slice(3); }
+      var bytes = b64urlToBytes(body);
+      if (kind === 'z1') {
+        if (typeof DecompressionStream !== 'function') throw new Error('no inflate');
+        var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return new Response(stream).arrayBuffer().then(function (buf) {
+          resolve(JSON.parse(new TextDecoder('utf-8').decode(new Uint8Array(buf))));
+        });
+      }
+      if (kind !== 'p1') throw new Error('unknown');
+      resolve(JSON.parse(new TextDecoder('utf-8').decode(bytes)));
+    });
+  }
+
+  function copyToClipboard(text) {
+    function legacy() {
+      var ok = false;
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        try { ta.focus(); ta.select(); ta.setSelectionRange(0, text.length); } catch (e) {}
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      return ok;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacy(); });
+      }
+    } catch (e) {}
+    return Promise.resolve(legacy());
+  }
+
+  function setShareStatus(text, isErr) {
+    if (!shareStatusEl) return;
+    shareStatusEl.textContent = text || '';
+    shareStatusEl.classList.toggle('err', !!isErr);
+  }
+  function updateShareSummary() {
+    if (!shareSummary) return;
+    var title = cleanTitle(shareTitleInput.value) || defaultShareTitle();
+    var line = '구간 ' + S.cues.length + '개';
+    if (shareCache.title === title && shareCache.link) line += ' · 링크 길이 ' + shareCache.link.length.toLocaleString() + '자';
+    line += ' · 음원·영상 파일은 링크에 들어가지 않아요';
+    shareSummary.textContent = line;
+  }
+  function refreshShareLink() {
+    var seq = ++shareBuildSeq;
+    var title = cleanTitle(shareTitleInput.value) || defaultShareTitle();
+    if (!S.cues.length) return;
+    encodeSheet(buildSheet(title)).then(function (token) {
+      if (seq !== shareBuildSeq) return;
+      shareCache = { title: title, token: token, link: SHARE_BASE + '#cue=' + token };
+      updateShareSummary();
+    })['catch'](function () {});
+  }
+
+  function syncModalLock() {
+    document.body.classList.toggle('modal-open', shareModalOpen || importModalOpen);
+  }
+  function closeShareModal() {
+    shareModal.hidden = true; shareModalOpen = false; syncModalLock();
+  }
+  function openShareModal() {
+    if (!S.cues.length) { showShareNotice('공유할 큐시트 구간이 없어요. 먼저 큐시트 메모를 추가해 주세요.', true); return; }
+    shareCache = { title: '', token: '', link: '' };
+    shareTitleInput.value = defaultShareTitle();
+    shareLinkOut.value = ''; shareLinkOut.hidden = true;
+    setShareStatus('', false);
+    updateShareSummary();
+    shareModal.hidden = false; shareModalOpen = true; syncModalLock();
+    refreshShareLink();
+    try { shareLinkBtn.focus(); } catch (e) {}
+  }
+  function clearCueHash() {
+    try {
+      if (readCueHashToken()) history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) { try { location.hash = ''; } catch (e2) {} }
+  }
+  function closeImportModal(keepPending) {
+    importModal.hidden = true; importModalOpen = false; syncModalLock();
+    if (!keepPending) pendingImport = null;
+  }
+  function openImportModal(sheet, source) {
+    pendingImport = { sheet: sheet, source: source };
+    importLead.textContent = (source === 'link' ? '공유받은 큐시트 ‘' + sheet.title + '’' : '‘' + sheet.title + '’ 큐시트') + ' (구간 ' + sheet.cues.length + '개)을 불러올까요?';
+    var note = '';
+    if (S.loaded && S.kind !== 'shared' && S.cues.length) note = '지금 큐시트(구간 ' + S.cues.length + '개)는 이 큐시트로 바뀝니다. ';
+    importInfo.textContent = note + '음원·영상 파일은 각자 폰에서 열어 주세요. 큐시트(구간·메모)만 불러옵니다.';
+    importModal.hidden = false; importModalOpen = true; syncModalLock();
+    try { importApply.focus(); } catch (e) {}
+  }
+
+  function writeBucket(fk, sheet) {
+    clearBucket(fk);
+    var now = Date.now();
+    for (var i = 0; i < sheet.cues.length; i++) {
+      var c = sheet.cues[i];
+      var id = newId();
+      lsSet(cueKey(fk, id), { id: id, a: round1(c.a), b: c.b == null ? null : round1(c.b), text: c.text, sub: c.sub || '', updated: now });
+    }
+    if (sheet.settings && typeof sheet.settings === 'object') {
+      var st = { loopOn: sheet.settings.loopOn !== false };
+      if (typeof sheet.settings.speed === 'number' && SPEEDS.indexOf(sheet.settings.speed) >= 0) st.speed = sheet.settings.speed;
+      if (typeof sheet.settings.countdown === 'number' && COUNTDOWNS.indexOf(sheet.settings.countdown) >= 0) st.countdown = sheet.settings.countdown;
+      if (typeof sheet.settings.limit === 'number' && LIMITS.indexOf(sheet.settings.limit) >= 0) st.limit = sheet.settings.limit;
+      lsSet(setKey(fk), st);
+    } else lsDel(setKey(fk));
+  }
+  function applySheetSettings(sheet) {
+    var st = sheet.settings;
+    if (!st || typeof st !== 'object') return;
+    if (typeof st.speed === 'number' && SPEEDS.indexOf(st.speed) >= 0) S.speed = st.speed;
+    if (typeof st.countdown === 'number' && COUNTDOWNS.indexOf(st.countdown) >= 0) { S.countdown = st.countdown; if (cdState.active) cancelCountdown(); }
+    if (typeof st.limit === 'number' && LIMITS.indexOf(st.limit) >= 0) S.limit = st.limit;
+    if (typeof st.loopOn === 'boolean') S.loopOn = st.loopOn;
+  }
+  function readSharedSheet() {
+    var cues = loadCues(SHARED_KEY);
+    if (!cues.length) return null;
+    var dur = lsGet(SHARED_DUR_KEY);
+    var st = lsGet(setKey(SHARED_KEY));
+    return {
+      title: sharedTitle() || '공유받은 큐시트',
+      duration: (typeof dur === 'number' && dur > 0) ? dur : 0,
+      cues: cues,
+      settings: (st && typeof st === 'object') ? st : null
+    };
+  }
+  function enterShared() {
+    savePos(true);
+    cancelCountdown();
+    stopTick();
+    lastSpokenCueId = null;
+    S.playing = false;
+    disposeMedia();
+    var title = sharedTitle() || '공유받은 큐시트';
+    S.kind = 'shared'; S.loaded = true;
+    S.fileKey = SHARED_KEY; S.fileName = title; S.fileSize = 0; S.file = null;
+    S.cues = loadCues(SHARED_KEY);
+    var dur = lsGet(SHARED_DUR_KEY);
+    if (!(typeof dur === 'number' && dur > 0)) {
+      dur = 0;
+      for (var i = 0; i < S.cues.length; i++) {
+        var end = S.cues[i].b != null ? S.cues[i].b : S.cues[i].a + POINT_WINDOW;
+        if (end > dur) dur = end;
+      }
+      dur = dur > 0 ? Math.ceil(dur + 2) : SAMPLE_DURATION;
+    }
+    S.duration = dur; S.t = 0; S.a = null; S.b = null; S.peaks = null;
+    S.editingId = null; S.pendingDeleteId = null;
+    loadSettingsFor(SHARED_KEY);
+    sanitizeAB();
+    lsSet(LAST_KEY, { kind: 'shared', savedAt: Date.now() });
+    persistToken += 1;
+    setKeepLine('', false);
+    renderAll();
+    showFileMeta('공유받은 큐시트 · ' + title + ' · 실제 소리 없이 흐름만 보여요. 위에서 내 음원·영상을 열면 이 큐시트가 적용돼요.', false);
+  }
+  function applySheet(sheet) {
+    var useShared = (!S.loaded || S.kind === 'shared');
+    if (useShared) {
+      writeBucket(SHARED_KEY, sheet);
+      lsSet(SHARED_TITLE_KEY, sheet.title);
+      lsSet(SHARED_DUR_KEY, sheet.duration || 0);
+      lsSet(touchedKey(SHARED_KEY), 1);
+      enterShared();
+      return { mode: 'shared' };
+    }
+    var fk = S.fileKey;
+    writeBucket(fk, sheet);
+    lsSet(touchedKey(fk), 1);
+    lsSet(sheetTitleKey(fk), sheet.title);
+    applySheetSettings(sheet);
+    saveSettings();
+    applySpeedToEl();
+    S.cues = loadCues(fk);
+    S.editingId = null; S.pendingDeleteId = null;
+    closeEdit();
+    lastBannerCueKey = '__reset__';
+    renderAll();
+    var mismatch = !!(sheet.duration > 0 && S.duration > 0 && Math.abs(sheet.duration - S.duration) > 1.5);
+    return { mode: 'file', mismatch: mismatch };
+  }
+  function maybeApplySharedToFile() {
+    if (S.kind !== 'audio' && S.kind !== 'video') return;
+    if (S.cues.length) return;
+    if (lsGet(touchedKey(S.fileKey))) return;
+    var sh = readSharedSheet();
+    if (!sh) return;
+    writeBucket(S.fileKey, sh);
+    lsSet(touchedKey(S.fileKey), 1);
+    lsSet(sheetTitleKey(S.fileKey), sh.title);
+    S.cues = loadCues(S.fileKey);
+    applySheetSettings(sh);
+    saveSettings();
+    autoSharedInfo = { fk: S.fileKey, title: sh.title, count: sh.cues.length, duration: sh.duration || 0 };
+  }
+
+  function applyPendingImport() {
+    if (!pendingImport) { closeImportModal(); return; }
+    var sheet = pendingImport.sheet, source = pendingImport.source;
+    closeImportModal(true);
+    pendingImport = null;
+    var res = applySheet(sheet);
+    if (source === 'link') clearCueHash();
+    var label = source === 'link' ? '공유받은 큐시트' : '큐시트';
+    var msg = label + ' ‘' + sheet.title + '’ (구간 ' + sheet.cues.length + '개)을 불러왔어요.';
+    if (res.mode === 'shared') msg += ' 위에서 내 음원·영상을 열면 이 큐시트가 그 파일에 적용돼요.';
+    if (res.mismatch) {
+      showShareNotice(msg + ' 다만 원본 길이는 ' + fmt(sheet.duration) + ', 이 파일은 ' + fmt(S.duration) + '라서 구간이 맞는지 확인해 주세요.', true);
+    } else showShareNotice(msg, false);
+  }
+  function onShareLinkClick() {
+    if (!S.cues.length) return;
+    var title = cleanTitle(shareTitleInput.value) || defaultShareTitle();
+    shareTitleInput.value = title;
+    function useLink(link) {
+      shareLinkOut.value = link; shareLinkOut.hidden = false;
+      copyToClipboard(link).then(function (ok) {
+        if (ok) setShareStatus('공유 링크를 복사했어요. 카카오톡·문자에 붙여넣어 보내세요. (길이 ' + link.length.toLocaleString() + '자)', false);
+        else setShareStatus('자동 복사가 안 됐어요. 아래 링크 칸을 길게 눌러 전체를 복사해 주세요.', true);
+      });
+    }
+    if (shareCache.title === title && shareCache.link) { useLink(shareCache.link); return; }
+    setShareStatus('공유 링크를 만드는 중…', false);
+    encodeSheet(buildSheet(title)).then(function (token) {
+      var link = SHARE_BASE + '#cue=' + token;
+      shareCache = { title: title, token: token, link: link };
+      updateShareSummary();
+      useLink(link);
+    })['catch'](function () { setShareStatus('공유 링크를 만들지 못했어요. 대신 ‘JSON 파일로 저장’을 이용해 주세요.', true); });
+  }
+  function onShareJsonClick() {
+    if (!S.cues.length) return;
+    var title = cleanTitle(shareTitleInput.value) || defaultShareTitle();
+    shareTitleInput.value = title;
+    try {
+      var blob = new Blob([JSON.stringify(buildSheet(title), null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = '무대노트_' + safeFileName(title) + '.json';
+      a.style.display = 'none';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 5000);
+      setShareStatus('JSON 파일을 저장했어요. 받는 사람은 [큐시트 불러오기]로 열 수 있어요.', false);
+    } catch (e) { setShareStatus('JSON 파일을 저장하지 못했어요. 공유 링크 복사를 이용해 주세요.', true); }
+  }
+  function onImportFileChange() {
+    var f = importFile.files && importFile.files[0];
+    try { importFile.value = ''; } catch (e) {}
+    if (!f) return;
+    if (f.size > 1024 * 1024) { showShareNotice('JSON 파일이 너무 커요(1MB 이하). 무대노트에서 내보낸 파일인지 확인해 주세요.', true); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var raw = null;
+      try { raw = JSON.parse(String(reader.result || '')); } catch (e) { raw = null; }
+      var sheet = sanitizeSheet(raw);
+      if (!sheet) { showShareNotice('JSON 파일을 읽지 못했어요. 무대노트에서 ‘JSON 파일로 저장’한 파일인지 확인해 주세요.', true); return; }
+      openImportModal(sheet, 'file');
+    };
+    reader.onerror = function () { showShareNotice('JSON 파일을 읽지 못했어요. 다시 시도해 주세요.', true); };
+    try { reader.readAsText(f, 'utf-8'); } catch (e) { showShareNotice('JSON 파일을 읽지 못했어요. 다시 시도해 주세요.', true); }
+  }
+  function readCueHashToken() {
+    var h = location.hash || '';
+    if (h.charAt(0) === '#') h = h.slice(1);
+    if (h.indexOf('cue=') < 0) return '';
+    var parts = h.split('&');
+    for (var i = 0; i < parts.length; i++) if (parts[i].indexOf('cue=') === 0) return parts[i].slice(4);
+    return '';
+  }
+  function checkCueHash() {
+    var token = readCueHashToken();
+    if (!token || cueHashBusy) return;
+    cueHashBusy = true;
+    decodeSheet(token).then(function (raw) {
+      var sheet = sanitizeSheet(raw);
+      if (!sheet) throw new Error('bad sheet');
+      openImportModal(sheet, 'link');
+    })['catch'](function () {
+      clearCueHash();
+      showShareNotice('공유 링크가 손상되었거나 잘못된 큐시트예요. 링크를 다시 받아 주세요.', true);
+    })['catch'](function () {}).then(function () { cueHashBusy = false; });
+  }
 
   /* ---------------- voice + compare controls ---------------- */
   voiceBtn.addEventListener('click', toggleVoice);
@@ -2417,6 +2940,30 @@
     })(cmpSpeedEls[csi]);
   }
 
+  /* ---------------- share / import controls ---------------- */
+  shareBtn.addEventListener('click', openShareModal);
+  shareClose.addEventListener('click', closeShareModal);
+  shareModal.addEventListener('click', function (e) { if (e.target === shareModal) closeShareModal(); });
+  shareLinkBtn.addEventListener('click', onShareLinkClick);
+  shareJsonBtn.addEventListener('click', onShareJsonClick);
+  shareTitleInput.addEventListener('input', function () {
+    updateShareSummary();
+    clearTimeout(shareTitleTimer);
+    shareTitleTimer = setTimeout(refreshShareLink, 220);
+  });
+  importBtn.addEventListener('click', function () { try { importFile.value = ''; } catch (e) {} importFile.click(); });
+  importFile.addEventListener('change', onImportFileChange);
+  importApply.addEventListener('click', applyPendingImport);
+  function cancelImport() { closeImportModal(); clearCueHash(); }
+  importCancel.addEventListener('click', cancelImport);
+  importModal.addEventListener('click', function (e) { if (e.target === importModal) cancelImport(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (importModalOpen) cancelImport();
+    else if (shareModalOpen) closeShareModal();
+  });
+  window.addEventListener('hashchange', checkCueHash);
+
   /* ---------------- init ---------------- */
   window.addEventListener('pagehide', function () { savePos(true); });
   window.addEventListener('beforeunload', function () { savePos(true); });
@@ -2430,6 +2977,7 @@
     updateCmpUI();
     renderAll();
     restoreLastSession();
+    checkCueHash();
   }
   init();
 })();

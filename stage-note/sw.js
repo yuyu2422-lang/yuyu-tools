@@ -2,7 +2,7 @@
    - 온라인: 네트워크에서 새 버전을 먼저 받아오고 캐시를 갱신한다 (업데이트 반영)
    - 오프라인: 마지막으로 받아둔 버전을 연다
    앱 파일을 크게 바꿀 때는 CACHE 이름의 숫자를 올려주세요. */
-var CACHE = 'stage-note-v2';
+var CACHE = 'stage-note-v3';
 var ASSETS = [
   './',
   './index.html',
